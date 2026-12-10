@@ -23,9 +23,11 @@ var supportedSnippetTypeList = []string{
 	snippets.SnippetTypeCarousel,
 	snippets.SnippetTypeChipGroup,
 	snippets.SnippetTypeComposedBlock,
+	snippets.SnippetTypeCustomSlot,
 	snippets.SnippetTypeDivider,
 	snippets.SnippetTypeEmptyState,
 	snippets.SnippetTypeForm,
+	snippets.SnippetTypeGraphCanvas,
 	snippets.SnippetTypeGrid,
 	snippets.SnippetTypeHeader,
 	snippets.SnippetTypeMarqueeStrip,
@@ -47,13 +49,13 @@ var supportedSnippetTypeSet = func() map[string]struct{} {
 	return m
 }()
 
-// IsValidSnippetType returns true if t is one of the 21 supported KMP v1 SnippetTypes.
+// IsValidSnippetType returns true if t is one of the 23 supported KMP v1 SnippetTypes.
 func IsValidSnippetType(t string) bool {
 	_, ok := supportedSnippetTypeSet[t]
 	return ok
 }
 
-// SupportedSnippetTypes returns a deterministic, sorted copy of all 21 KMP v1 SnippetTypes.
+// SupportedSnippetTypes returns a deterministic, sorted copy of all 23 KMP v1 SnippetTypes.
 func SupportedSnippetTypes() []string {
 	out := make([]string, len(supportedSnippetTypeList))
 	copy(out, supportedSnippetTypeList)
@@ -252,6 +254,12 @@ func (v *DefaultLayoutValidator) validateWidgetBinding(
 
 	case snippets.SnippetTypeComposedBlock:
 		v.validateComposedBlockProps(path+"/props", props, issues)
+
+	case snippets.SnippetTypeCustomSlot:
+		v.validateCustomSlotProps(path+"/props", props, issues)
+
+	case snippets.SnippetTypeGraphCanvas:
+		v.validateGraphCanvasProps(path+"/props", props, issues)
 	}
 }
 

@@ -92,8 +92,8 @@ func verifySeededVertical(t *testing.T, ctx context.Context, store *SQLStore, ex
 	}
 
 	templates, err := store.ListTemplates(ctx, tenant.ID)
-	if err != nil || len(templates) != 21 {
-		t.Fatalf("[%s] expected 21 templates (all KMP v1 SnippetTypes), got %d (err=%v)", exp.slug, len(templates), err)
+	if err != nil || len(templates) != 23 {
+		t.Fatalf("[%s] expected 23 templates (all KMP v1 SnippetTypes), got %d (err=%v)", exp.slug, len(templates), err)
 	}
 	for _, tmpl := range templates {
 		if tmpl.Key == "tmpl_composed_block" {
@@ -403,13 +403,7 @@ func verifyTrackingStringProps(t *testing.T, owner string, tracking map[string]a
 
 func verifyPageEnvelopesDecode(t *testing.T, page snippets.PageResponse) {
 	t.Helper()
-	if page.Tracking != nil {
-		for k, v := range page.Tracking.Properties {
-			if _, isStr := v.(string); !isStr {
-				t.Fatalf("page %s tracking.properties[%q] must be string, got %T (%v)", page.PageID, k, v, v)
-			}
-		}
-	}
+	// page.Tracking.Properties is statically typed as map[string]string in kmp/bff v0.11.1.
 	for _, env := range page.Snippets {
 		verifySnippetEnvelopeDecode(t, env)
 	}
@@ -417,13 +411,7 @@ func verifyPageEnvelopesDecode(t *testing.T, page snippets.PageResponse) {
 
 func verifySnippetEnvelopeDecode(t *testing.T, env snippets.SnippetEnvelope) {
 	t.Helper()
-	if env.Tracking != nil {
-		for k, v := range env.Tracking.Properties {
-			if _, isStr := v.(string); !isStr {
-				t.Fatalf("snippet %s tracking.properties[%q] must be string, got %T (%v)", env.SnippetID, k, v, v)
-			}
-		}
-	}
+	// env.Tracking.Properties is statically typed as map[string]string in kmp/bff v0.11.1.
 
 	switch env.SnippetType {
 	case snippets.SnippetTypeHeader:

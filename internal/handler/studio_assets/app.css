@@ -645,7 +645,8 @@ textarea {
 }
 .resource-card.selected {
   border-color: var(--emerald);
-  box-shadow: inset 3px 0 0 var(--emerald), 0 0 0 1px var(--emerald-soft);
+  background: var(--emerald-soft);
+  box-shadow: 0 0 0 1px var(--emerald-soft);
 }
 
 .card-row {
@@ -1014,7 +1015,8 @@ textarea {
   border-style: dashed;
 }
 .slot-card.slot-pinned {
-  border-left: 3px solid var(--amber);
+  border-color: var(--amber);
+  background: var(--amber-soft);
 }
 .slot-card.dragging {
   opacity: 0.4;
@@ -2782,7 +2784,7 @@ textarea {
   width: 100%;
 }
 
-/* Extended Wire Atoms (v0.6.0 — 36 ComposedNodeKinds & 9-position box_alignment) */
+/* Extended Wire Atoms (v0.11.1 — 23 SnippetTypes, 36 ComposedNodeKinds & 9-position box_alignment) */
 .molder-helper-bar {
   border-color: var(--violet);
   background: var(--bg-elevated);
@@ -3731,4 +3733,46 @@ textarea {
   .btn-label {
     display: none;
   }
+}
+
+.kmp-custom-slot {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.kmp-graph-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-panel);
+}
+
+.kmp-graph-stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.kmp-graph-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  font-size: 11px;
+  font-weight: 600;
 }

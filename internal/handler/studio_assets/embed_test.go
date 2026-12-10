@@ -9,7 +9,7 @@ import (
 	studioassets "github.com/abeta-dev/layout-engine/internal/handler/studio_assets"
 )
 
-func TestEmbeddedStudioAssets_All21SnippetTypes(t *testing.T) {
+func TestEmbeddedStudioAssets_All23SnippetTypes(t *testing.T) {
 	t.Parallel()
 
 	htmlBytes, err := fs.ReadFile(studioassets.Files, "index.html")
@@ -29,7 +29,7 @@ func TestEmbeddedStudioAssets_All21SnippetTypes(t *testing.T) {
 	js := string(jsBytes)
 	css := string(cssBytes)
 
-	all21 := []string{
+	all23 := []string{
 		snippets.SnippetTypeAccordion,
 		snippets.SnippetTypeActionRow,
 		snippets.SnippetTypeBanner,
@@ -37,9 +37,11 @@ func TestEmbeddedStudioAssets_All21SnippetTypes(t *testing.T) {
 		snippets.SnippetTypeCarousel,
 		snippets.SnippetTypeChipGroup,
 		snippets.SnippetTypeComposedBlock,
+		snippets.SnippetTypeCustomSlot,
 		snippets.SnippetTypeDivider,
 		snippets.SnippetTypeEmptyState,
 		snippets.SnippetTypeForm,
+		snippets.SnippetTypeGraphCanvas,
 		snippets.SnippetTypeGrid,
 		snippets.SnippetTypeHeader,
 		snippets.SnippetTypeMarqueeStrip,
@@ -53,7 +55,7 @@ func TestEmbeddedStudioAssets_All21SnippetTypes(t *testing.T) {
 		snippets.SnippetTypeTabs,
 	}
 
-	for _, st := range all21 {
+	for _, st := range all23 {
 		if !strings.Contains(html, `value="`+st+`"`) {
 			t.Errorf("index.html missing option value %q", st)
 		}
@@ -91,6 +93,8 @@ func TestEmbeddedStudioAssets_All21SnippetTypes(t *testing.T) {
 		".kmp-composed-slider",
 		".kmp-media-pager",
 		".kmp-sticky-wrap",
+		".kmp-custom-slot",
+		".kmp-graph-canvas",
 	} {
 		if !strings.Contains(css, selector) {
 			t.Errorf("app.css missing preview style %q", selector)

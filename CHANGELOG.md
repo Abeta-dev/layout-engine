@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.5.0] - 2026-12-10
+
+### Changed
+- **Wire Protocol & Dependency Upgrade (`github.com/abeta-dev/kmp/bff@v0.11.1`, `github.com/abeta-dev/go-libs@v0.7.1`)**:
+  - Upgraded core dependencies from `kmp/bff@v0.6.0` → **`kmp/bff@v0.11.1`** (aligned with `Abeta-dev/kmp` `v0.10.1`), `go-libs@v0.4.0` → **`go-libs@v0.7.1`**, `github.com/jackc/pgx/v5` → **`v5.13.0`**, and `modernc.org/sqlite` → **`v1.64.0`**.
+  - Migrated all `TrackingMeta.Properties` allocations (`pkg/transformer`, `internal/infra/persistence`) to compile-time `map[string]string` matching `kmp/bff@v0.11.1` and Kotlin `Map<String, String>` 1:1 while preserving safe string coercion for raw Studio JSON inputs.
+  - Delegated `CompressionMiddleware()` and `ETagMiddleware()` (`internal/handler/{compression,caching}.go`) to **`github.com/abeta-dev/kmp/bff/pkg/sdui/server`**, replacing per-request unpooled Brotli allocations with pooled `LGWin=18` quality-4 writers, an 8 MiB buffer cap, SSE passthrough, auth-safe `Cache-Control` downgrade, and `X-Client-App-Version` mismatch bypass.
+  - Upgraded GitHub Actions workflows (`.github/workflows/{ci,release}.yml`) to `actions/checkout@v7`, `actions/setup-go@v7`, and `actions/upload-artifact@v7`, with automated `CHANGELOG.md` release notes extraction and `proxy.golang.org` warming on tag publish.
+
+### Added
+- **23 Canonical KMP `v1` `SnippetTypes` (`custom_slot` & `graph_canvas`)**:
+  - Extended `DefaultLayoutValidator` (`internal/engine/validator.go`, `validator_interactive.go`) from 21 to **23** canonical `SnippetTypes` with schema validation for `custom_slot` (`slot_type`, `min_height_dp`, `aspect_ratio`, inline `fallback` envelope) and `graph_canvas` (`nodes`, `edges`, edge styles `bezier`/`straight`/`dashed`, `height_dp`, and `min_zoom`/`max_zoom` range validation).
+  - Registered `transformCustomSlot` and `transformGraphCanvas` in `pkg/transformer` with canonical KMP wire defaults (`DefaultGraphHeightDp`, `DefaultGraphMinZoom`, `DefaultGraphMaxZoom`, `AllowPan`/`AllowZoom`/`AllowNodeDrag`, `GraphEdgeBezier`) and full round-trip test coverage.
+  - Seeded `tmpl_custom_slot` and `tmpl_graph_canvas` across all 7 multi-tenant vertical workspaces (`internal/infra/persistence/seed_templates.go`).
+- **Visual Layout Studio (`/studio`) Polish & 23-Snippet Authoring (`internal/handler/studio_assets`)**:
+  - Added authoring selectors, template badges, CSS styling (`.kmp-custom-slot`, `.kmp-graph-canvas`), and live device preview rendering for `custom_slot` and `graph_canvas` in `index.html`, `app.js`, `app.css`, and `embed_test.go`.
+  - Replaced left-border accent stripes on `.resource-card.selected` and `.slot-card.slot-pinned` with balanced full-border + surface-tint states, resolving all `/impeccable` CSS audit warnings (`0` findings).
+- **Permanent PR Guardrails & Release Automation**:
+  - Added `scripts/check_docs_and_llms_freshness.py` (enforced in `scripts/verify_all.sh` and `.github/workflows/ci.yml`), `scripts/extract_release_notes.py`, `.github/PULL_REQUEST_TEMPLATE.md`, and extended `scripts/check_brand_hygiene.sh` to guard against user-local Documents/Downloads paths.
+  - Updated `/openapi.json` to `0.5.0` and synchronized `README.md`, `CHANGELOG.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `llms.txt`, `llms-full.txt`, `docs/*.md`, `skills/abeta-layout-engine/SKILL.md`, and `agents/layout-engine-owner.md`.
+
 ## [0.4.0] - 2026-11-24
 
 ### Changed

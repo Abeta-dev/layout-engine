@@ -312,7 +312,7 @@ func TestV030SnippetsEndToEndResolutionAndValidation(t *testing.T) {
 	t.Parallel()
 	r := setupTestRouter(t)
 
-	// 1. Verify Studio lists all 21 KMP v1 snippet templates.
+	// 1. Verify Studio lists all 23 KMP v1 snippet templates.
 	rec, env := doJSON(t, r, http.MethodGet, "/api/v1/studio/templates", nil, nil)
 	if rec.Code != http.StatusOK || !env.Success {
 		t.Fatalf("GET /api/v1/studio/templates failed: code=%d body=%s", rec.Code, rec.Body.String())
@@ -323,8 +323,8 @@ func TestV030SnippetsEndToEndResolutionAndValidation(t *testing.T) {
 	if err := json.Unmarshal(env.Data, &tplResp); err != nil {
 		t.Fatalf("decode templates: %v", err)
 	}
-	if len(tplResp.Templates) != 21 {
-		t.Fatalf("expected 21 templates, got %d", len(tplResp.Templates))
+	if len(tplResp.Templates) != 23 {
+		t.Fatalf("expected 23 templates, got %d", len(tplResp.Templates))
 	}
 
 	// 2. Resolve fresh-home live (non-fallback) with marquee_strip, nudge_bar, composed_block & threshold cart.

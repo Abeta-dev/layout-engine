@@ -163,7 +163,7 @@ func cloneAdaptiveSpec(src *snippets.AdaptivePageSpec) *snippets.AdaptivePageSpe
 }
 
 func buildPageTracking(layoutSlug string, snippetCount int, ctx domain.RequestContext) *atoms.TrackingMeta {
-	props := map[string]any{
+	props := map[string]string{
 		"layout_slug":   layoutSlug,
 		"snippet_count": strconv.Itoa(snippetCount),
 	}

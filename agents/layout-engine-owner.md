@@ -15,8 +15,8 @@ owned_paths:
   - "Makefile"
 allowed_dependencies:
   - "cmd/layout-engine -> internal/handler -> internal/usecase -> internal/engine -> internal/domain <- internal/infra"
-  - "github.com/abeta-dev/kmp/bff@v0.6.0 (pkg/sdui/{actions,atoms,snippets,molecules,theming})"
-  - "github.com/abeta-dev/go-libs@v0.4.0 (ginmw, apperror, health, logger, env, shutdown)"
+  - "github.com/abeta-dev/kmp/bff@v0.11.1 (pkg/sdui/{actions,atoms,snippets,molecules,theming})"
+  - "github.com/abeta-dev/go-libs@v0.7.1 (ginmw, apperror, health, logger, env, shutdown)"
   - "github.com/gin-gonic/gin, github.com/andybalholm/brotli, modernc.org/sqlite, github.com/jackc/pgx/v5"
 forbidden_dependencies:
   - "internal/domain or internal/engine importing gin, net/http, database/sql, modernc.org/sqlite, pgx, internal/infra, or internal/handler (enforced by internal/domain/arch_test.go)"
@@ -40,7 +40,7 @@ verification_command: "./scripts/verify_all.sh"
 
 ## Non-Negotiable Architecture & PR Review Gates
 1. **Strict Clean Architecture**: `internal/domain` and `internal/engine` must pass `internal/domain/arch_test.go` with zero framework or database driver imports.
-2. **1:1 KMP Wire Parity**: Every emitted `PageResponse`, `SnippetEnvelope`, `ActionTrigger`, `FloatingCartSpec`, `AdaptivePageSpec`, and `ginmw.Envelope` must match `github.com/abeta-dev/kmp/bff@v0.6.0` verbatim (29 wire atoms / 31 UI atoms, 21 snippet types, 36 `ComposedNodeKind`s, 9-position `box_alignment`, `Sticky`, `EnsureComponentIDs`, 18 action types).
+2. **1:1 KMP Wire Parity**: Every emitted `PageResponse`, `SnippetEnvelope`, `ActionTrigger`, `FloatingCartSpec`, `AdaptivePageSpec`, and `ginmw.Envelope` must match `github.com/abeta-dev/kmp/bff@v0.11.1` verbatim (29 wire atoms / 31 UI atoms, 23 snippet types, 36 `ComposedNodeKind`s, 9-position `box_alignment`, `Sticky`, `EnsureComponentIDs`, 18 action types).
 3. **Publish, Rollback & Fallback Safety**: No unvalidated draft may ever leak to runtime endpoints; publishing must store immutable snapshots with resolved widgets; runtime resolution errors must fail over cleanly to `FallbackLayout` with `X-Layout-Fallback: true`.
 4. **SQLite & PostgreSQL Parity**: Migrations in `migrations/sqlite/` and `migrations/postgres/` must remain synchronized, idempotent, and backed solely by parameterized SQL queries.
 5. **Security & CI Discipline**: Workflows must pin minimal `permissions:` and `concurrency:`, run SHA-256 verified MIT `gitleaks` CLI `v8.30.1`, enforce fail-closed `AUTH_REQUIRED`/`JWT_SECRET` config validation, keep the unified `CI Quality Gate` (`ci-quality-gate`) aggregator job green, and pass `./scripts/check_brand_hygiene.sh`.
