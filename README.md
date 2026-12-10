@@ -7,9 +7,9 @@
 [![Deploy to Render](https://img.shields.io/badge/Deploy_Free-Render-46E3B7.svg?logo=render&logoColor=black)](https://render.com/deploy?repo=https://github.com/Abeta-dev/layout-engine)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Abeta Dynamic Layout Engine** (`github.com/abeta-dev/layout-engine`) is an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** written in **Go 1.26.0** with strict Clean Architecture.
+**Abeta Dynamic Layout Engine** (`github.com/abeta-dev/layout-engine`, `v0.5.0`) is an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** written in **Go 1.26.0** with strict Clean Architecture.
 
-Purpose-built for high-velocity quick-commerce storefronts, food delivery, event ticketing, multi-category marketplaces, swipe discovery, B2B wholesale RFQ flows, instant fintech payments & smart cards, and wearable glances, it emits **1:1 wire-compatible `v1` SDUI contracts** directly from [`github.com/abeta-dev/kmp/bff@v0.6.0`](https://github.com/Abeta-dev/kmp) wrapped in [`github.com/abeta-dev/go-libs@v0.4.0`](https://github.com/Abeta-dev/go-libs) envelopes—making it an immediate **drop-in BFF replacement** for **`abeta-dev/kmp`** clients across Android, iOS, macOS, Desktop JVM, WasmJS, watchOS, and Wear OS.
+Purpose-built for high-velocity quick-commerce storefronts, food delivery, event ticketing, multi-category marketplaces, swipe discovery, B2B wholesale RFQ flows, instant fintech payments & smart cards, and wearable glances, it emits **1:1 wire-compatible `v1` SDUI contracts** directly from [`github.com/abeta-dev/kmp/bff@v0.11.1`](https://github.com/Abeta-dev/kmp) wrapped in [`github.com/abeta-dev/go-libs@v0.7.1`](https://github.com/Abeta-dev/go-libs) envelopes—making it an immediate **drop-in BFF replacement** for **`abeta-dev/kmp`** clients across Android, iOS, macOS, Desktop JVM, WasmJS, watchOS, and Wear OS.
 
 ---
 
@@ -43,8 +43,8 @@ flowchart TB
     end
 
     subgraph Shared["Shared Abeta Ecosystem Contracts"]
-        KMP_WIRE["github.com/abeta-dev/kmp/bff@v0.6.0\npkg/sdui/{actions,atoms,snippets,molecules,theming}\n(29 Wire Atoms / 31 UI Atoms · 21 Snippets · 36 ComposedNodeKinds · 9-pos box_alignment · Sticky · EnsureComponentIDs · 18 Actions)"]
-        GOLIBS["github.com/abeta-dev/go-libs@v0.4.0\nginmw · apperror · health · logger · env · shutdown"]
+        KMP_WIRE["github.com/abeta-dev/kmp/bff@v0.11.1\npkg/sdui/{actions,atoms,snippets,molecules,theming}\n(29 Wire Atoms / 31 UI Atoms · 23 Snippets · 36 ComposedNodeKinds · 9-pos box_alignment · Sticky · EnsureComponentIDs · 18 Actions)"]
+        GOLIBS["github.com/abeta-dev/go-libs@v0.7.1\nginmw · apperror · health · logger · env · shutdown"]
     end
 
     KMP <-- "ginmw.Envelope + v1 PageResponse\n(X-Layout-Version, X-Layout-Fallback, ETag, Brotli)" --> HANDLER
@@ -68,7 +68,7 @@ cd layout-engine
 go run ./cmd/layout-engine
 ```
 
-On first launch, the engine binds to **`:8090`**, initializes `layout-engine.db` in SQLite WAL mode, applies embedded migrations, and idempotently seeds **7 multi-tenant vertical workspaces**, each equipped with all **21 KMP `v1` widget templates** (**29 wire atoms / 31 UI atoms**, **36 `ComposedNodeKind`s**, 9-position `box_alignment`), curated widgets (including Express molecule molded rails and sticky search headers), targeting & dynamic slotting rules, published `v1` snapshots, guaranteed fallbacks, splash configs, and theme token overrides:
+On first launch, the engine binds to **`:8090`**, initializes `layout-engine.db` in SQLite WAL mode, applies embedded migrations, and idempotently seeds **7 multi-tenant vertical workspaces**, each equipped with all **23 KMP `v1` widget templates** (**29 wire atoms / 31 UI atoms**, **36 `ComposedNodeKind`s**, 9-position `box_alignment`), curated widgets (including Express molecule molded rails and sticky search headers), targeting & dynamic slotting rules, published `v1` snapshots, guaranteed fallbacks, splash configs, and theme token overrides:
 
 | Tenant Slug | Vertical Workspace | Published Dynamic Layouts | Key Showcase Highlights |
 | :--- | :--- | :--- | :--- |
@@ -116,7 +116,7 @@ Starts **`postgres:17-alpine`** + **`abeta-layout-engine`** with healthchecks, a
 | Capability | Details |
 | :--- | :--- |
 | **Multi-Tenant Isolation** | First-class `Tenant` scoping across templates, widgets, layouts, rules, slotting, snapshots, fallbacks, splash configs, token overrides, and audit logs (`?tenant=` or `X-Tenant-ID`, default `abeta-fresh`; 7 pre-seeded vertical workspaces including `abeta-pay`). |
-| **21 KMP `v1` Snippet Templates & Atomic Molding** | Full coverage of all 21 `abeta-dev/kmp` (`bff@v0.6.0`) SnippetTypes (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, and **`composed_block`**), **29 Wire Atoms / 31 UI Atoms** (incl. `MediaPagerAtom`), all **36 `ComposedNodeKind`s** (depth `<= 6`, 9-position `box_alignment`, `ComposedNode.Tracking`/`ClickTracking`), `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, `FloatingCartSpec` free-delivery threshold nudges & 7 ambient `MotionLoopEffect`s. |
+| **23 KMP `v1` Snippet Templates & Atomic Molding** | Full coverage of all 23 `abeta-dev/kmp` (`bff@v0.11.1`) SnippetTypes (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`,  **`composed_block`**, `custom_slot`, and `graph_canvas`), **29 Wire Atoms / 31 UI Atoms** (incl. `MediaPagerAtom`), all **36 `ComposedNodeKind`s** (depth `<= 6`, 9-position `box_alignment`, `ComposedNode.Tracking`/`ClickTracking`), `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, `FloatingCartSpec` free-delivery threshold nudges & 7 ambient `MotionLoopEffect`s. |
 | **Deterministic Rule Evaluator** | `all` (AND) / `any` (OR) match modes across 13 operators: `eq`, `neq`, `in`, `not_in`, `gt`, `gte`, `lt`, `lte`, `semver_gte`, `semver_lt`, `contains`, `regex`, and deterministic FNV-1a `bucket_pct` (`%` rollouts). |
 | **UTC Schedule Windows** | Gate rules, layout slots, slotting injections, and splash screens by `start_at`/`end_at` timestamps, `days_of_week` (`0=Sun..6=Sat`), and half-open `start_hour_utc..end_hour_utc` windows (including overnight wrap-around like `22..4`). |
 | **Dynamic Slotting Engine** | Runtime `insert`, `prepend`, `append`, and `replace` widget injections ordered by `priority`, honoring `Pinned` base slots, preventing duplicate widgets, and re-indexing slots sequentially. |

@@ -11,7 +11,7 @@ import (
 )
 
 // NewDefaultRegistry constructs a Registry pre-populated with transformers for all
-// 21 Abeta KMP v1 SnippetTypes.
+// 23 Abeta KMP v1 SnippetTypes.
 func NewDefaultRegistry() *Registry {
 	reg := NewRegistry()
 
@@ -36,6 +36,8 @@ func NewDefaultRegistry() *Registry {
 	reg.Register(NewWidgetTransformerFunc(snippets.SnippetTypeMarqueeStrip, transformMarqueeStrip))
 	reg.Register(NewWidgetTransformerFunc(snippets.SnippetTypeOrderTracker, transformOrderTracker))
 	reg.Register(NewWidgetTransformerFunc(snippets.SnippetTypeComposedBlock, transformComposedBlock))
+	reg.Register(NewWidgetTransformerFunc(snippets.SnippetTypeCustomSlot, transformCustomSlot))
+	reg.Register(NewWidgetTransformerFunc(snippets.SnippetTypeGraphCanvas, transformGraphCanvas))
 
 	return reg
 }

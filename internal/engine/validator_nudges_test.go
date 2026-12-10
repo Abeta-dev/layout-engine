@@ -470,3 +470,117 @@ func TestLayoutValidator_NudgesAndComposedSnippets_Invalid(t *testing.T) {
 		t.Errorf("expected slot 12 json.Number progress 0.5 to be valid, got issues: %+v", issues)
 	}
 }
+
+func TestLayoutValidator_CustomSlotAndGraphCanvas(t *testing.T) {
+	t.Parallel()
+
+	validator := engine.NewLayoutValidator()
+
+	validWidgets := map[string]domain.Widget{
+		"w_custom_valid": {
+			ID:          "w_custom_valid",
+			SnippetType: snippets.SnippetTypeCustomSlot,
+			Active:      true,
+			Props: map[string]any{
+				"slot_type":     "live_map",
+				"min_height_dp": 200,
+				"aspect_ratio":  1.5,
+				"fallback": map[string]any{
+					"snippet_id":   "fb_card",
+					"snippet_type": snippets.SnippetTypeCard,
+				},
+			},
+		},
+		"w_graph_valid": {
+			ID:          "w_graph_valid",
+			SnippetType: snippets.SnippetTypeGraphCanvas,
+			Active:      true,
+			Props: map[string]any{
+				"height_dp": 360,
+				"min_zoom":  0.5,
+				"max_zoom":  2.5,
+				"nodes": []map[string]any{
+					{"node_id": "n1", "label": "Hub"},
+					{"node_id": "n2", "label": "Rider"},
+				},
+				"edges": []map[string]any{
+					{"edge_id": "e1", "from_node_id": "n1", "to_node_id": "n2", "style": "bezier"},
+				},
+			},
+		},
+	}
+
+	validLayout := domain.Layout{
+		Slug:  "spatial-valid",
+		Title: "Spatial Valid",
+		Slots: []domain.LayoutSlot{
+			{SlotID: "s_custom", WidgetID: "w_custom_valid", Position: 0, Enabled: true},
+			{SlotID: "s_graph", WidgetID: "w_graph_valid", Position: 1, Enabled: true},
+		},
+	}
+	if issues := validator.ValidateLayout(validLayout, validWidgets); len(issues) != 0 {
+		t.Fatalf("expected 0 validation issues for valid custom_slot/graph_canvas, got: %+v", issues)
+	}
+
+	invalidWidgets := map[string]domain.Widget{
+		"w_custom_bad": {
+			ID:          "w_custom_bad",
+			SnippetType: snippets.SnippetTypeCustomSlot,
+			Active:      true,
+			Props: map[string]any{
+				"slot_type":     " ",
+				"min_height_dp": -10,
+				"aspect_ratio":  0,
+				"fallback":      "not-an-object",
+			},
+		},
+		"w_graph_bad": {
+			ID:          "w_graph_bad",
+			SnippetType: snippets.SnippetTypeGraphCanvas,
+			Active:      true,
+			Props: map[string]any{
+				"height_dp": 0,
+				"min_zoom":  3.0,
+				"max_zoom":  1.0,
+				"nodes": []any{
+					map[string]any{"node_id": "", "label": ""},
+				},
+				"edges": []any{
+					map[string]any{"edge_id": "", "from_node_id": "", "to_node_id": "", "style": "zigzag"},
+				},
+			},
+		},
+	}
+
+	invalidLayout := domain.Layout{
+		Slug:  "spatial-invalid",
+		Title: "Spatial Invalid",
+		Slots: []domain.LayoutSlot{
+			{SlotID: "s0", WidgetID: "w_custom_bad", Position: 0, Enabled: true},
+			{SlotID: "s1", WidgetID: "w_graph_bad", Position: 1, Enabled: true},
+		},
+	}
+	issues := validator.ValidateLayout(invalidLayout, invalidWidgets)
+	byPathCode := make(map[string]string, len(issues))
+	for _, iss := range issues {
+		byPathCode[iss.Path] = iss.Code
+	}
+	for path, wantCode := range map[string]string{
+		"/slots/0/props/slot_type":            "required",
+		"/slots/0/props/min_height_dp":        "invalid_min_height",
+		"/slots/0/props/aspect_ratio":         "invalid_aspect_ratio",
+		"/slots/0/props/fallback":             "invalid_fallback",
+		"/slots/1/props/height_dp":            "invalid_height",
+		"/slots/1/props/max_zoom":             "invalid_zoom_range",
+		"/slots/1/props/nodes/0/node_id":      "required",
+		"/slots/1/props/nodes/0/label":        "required",
+		"/slots/1/props/edges/0/edge_id":      "required",
+		"/slots/1/props/edges/0/from_node_id": "required",
+		"/slots/1/props/edges/0/to_node_id":   "required",
+		"/slots/1/props/edges/0/style":        "invalid_edge_style",
+	} {
+		if got, ok := byPathCode[path]; !ok || got != wantCode {
+			t.Errorf("issue at %q = %q (exists=%v), want %q (all: %+v)", path, got, ok, wantCode, issues)
+		}
+	}
+}

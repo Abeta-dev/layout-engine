@@ -10,7 +10,7 @@ import (
 	"github.com/abeta-dev/layout-engine/internal/engine"
 )
 
-func TestSupportedSnippetTypes_All21CanonicalTypes(t *testing.T) {
+func TestSupportedSnippetTypes_All23CanonicalTypes(t *testing.T) {
 	t.Parallel()
 
 	want := []string{
@@ -21,9 +21,11 @@ func TestSupportedSnippetTypes_All21CanonicalTypes(t *testing.T) {
 		snippets.SnippetTypeCarousel,
 		snippets.SnippetTypeChipGroup,
 		snippets.SnippetTypeComposedBlock,
+		snippets.SnippetTypeCustomSlot,
 		snippets.SnippetTypeDivider,
 		snippets.SnippetTypeEmptyState,
 		snippets.SnippetTypeForm,
+		snippets.SnippetTypeGraphCanvas,
 		snippets.SnippetTypeGrid,
 		snippets.SnippetTypeHeader,
 		snippets.SnippetTypeMarqueeStrip,
@@ -38,8 +40,8 @@ func TestSupportedSnippetTypes_All21CanonicalTypes(t *testing.T) {
 	}
 
 	got := engine.SupportedSnippetTypes()
-	if len(got) != 21 {
-		t.Fatalf("SupportedSnippetTypes() len = %d, want 21 (%v)", len(got), got)
+	if len(got) != 23 {
+		t.Fatalf("SupportedSnippetTypes() len = %d, want 23 (%v)", len(got), got)
 	}
 	if !slices.Equal(got, want) {
 		t.Fatalf("SupportedSnippetTypes() = %v, want %v", got, want)

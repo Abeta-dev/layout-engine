@@ -9,9 +9,11 @@
     'carousel',
     'chip_group',
     'composed_block',
+    'custom_slot',
     'divider',
     'empty_state',
     'form_v1',
+    'graph_canvas',
     'grid',
     'header_v1',
     'marquee_strip',
@@ -174,8 +176,8 @@
       case 'header_v1': case 'banner_v1': case 'marquee_strip': return 'badge-emerald';
       case 'product_card': case 'metric_card': case 'nudge_bar': return 'badge-amber';
       case 'grid': case 'carousel': case 'tabs': case 'accordion': case 'order_tracker': return 'badge-sky';
-      case 'form_v1': case 'action_row': case 'chip_group': case 'composed_block': return 'badge-violet';
-      case 'card_v1': case 'search_bar': return 'badge-teal';
+      case 'form_v1': case 'action_row': case 'chip_group': case 'composed_block': case 'custom_slot': return 'badge-violet';
+      case 'card_v1': case 'search_bar': case 'graph_canvas': return 'badge-teal';
       case 'empty_state': case 'swipe_deck': return 'badge-rose';
       default: return 'badge-neutral';
     }
@@ -550,6 +552,8 @@
         || w?.props?.placeholder
         || (w?.snippet_type === 'marquee_strip' && Array.isArray(w?.props?.items) ? `${w.props.items.length} scrolling offer${w.props.items.length === 1 ? '' : 's'}` : '')
         || (w?.snippet_type === 'composed_block' ? (w?.props?.recipe_name ? `Recipe: ${w.props.recipe_name}` : `Composed (${w?.props?.root?.kind || 'tree'})`) : '')
+        || (w?.snippet_type === 'custom_slot' && w?.props?.slot_type ? `Host Slot: ${w.props.slot_type}` : '')
+        || (w?.snippet_type === 'graph_canvas' ? `${Array.isArray(w?.props?.nodes) ? w.props.nodes.length : 0} nodes · ${Array.isArray(w?.props?.edges) ? w.props.edges.length : 0} edges` : '')
         || (Array.isArray(w?.props?.cards) ? `${w.props.cards.length} discovery card${w.props.cards.length === 1 ? '' : 's'}` : '')
         || (Array.isArray(w?.props?.chips) ? `${w.props.chips.length} filter chip${w.props.chips.length === 1 ? '' : 's'}` : '')
         || w?.slug
@@ -1587,6 +1591,40 @@
           <div class="kmp-composed-block ${envLoop}">
             ${d.recipe_name ? `<div class="kmp-composed-recipe mono">${esc(d.recipe_name)}</div>` : ''}
             ${renderComposedNode(d.root, 0)}
+          </div>`;
+      }
+
+      case 'custom_slot': {
+        const minH = Number(d.min_height_dp || 120);
+        const eventCount = d.on_event ? Object.keys(d.on_event).length : 0;
+        return `
+          <div class="kmp-custom-slot" style="min-height:${Math.min(Math.max(minH, 72), 200)}px">
+            <div class="card-row">
+              <span class="kmp-tag">HOST SLOT</span>
+              <span class="mono kmp-h-sub">${esc(d.slot_type || 'custom')}</span>
+            </div>
+            <div class="kmp-h-sub">Native host composable/SwiftUI slot (${esc(d.slot_id || env.snippet_id)})${eventCount ? ` · ${eventCount} event${eventCount === 1 ? '' : 's'}` : ''}</div>
+            ${d.fallback ? renderSnippet(d.fallback) : ''}
+          </div>`;
+      }
+
+      case 'graph_canvas': {
+        const nodes = Array.isArray(d.nodes) ? d.nodes : [];
+        const edges = Array.isArray(d.edges) ? d.edges : [];
+        return `
+          <div class="kmp-graph-canvas">
+            <div class="card-row">
+              <div class="kmp-h-title">${esc(textOf(d.title) || 'Spatial Graph Canvas')}</div>
+              <span class="kmp-tag">${nodes.length}N · ${edges.length}E</span>
+            </div>
+            ${d.subtitle ? `<div class="kmp-h-sub">${esc(textOf(d.subtitle))}</div>` : ''}
+            <div class="kmp-graph-stage">
+              ${nodes.map((n) => `
+                <div class="kmp-graph-node">
+                  <div class="kmp-graph-node-label">${esc(n.label || n.node_id)}</div>
+                  ${n.badge ? `<span class="kmp-tag">${esc(n.badge)}</span>` : ''}
+                </div>`).join('')}
+            </div>
           </div>`;
       }
 

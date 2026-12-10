@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/abeta-dev/kmp/bff/pkg/sdui/atoms"
 	"github.com/abeta-dev/kmp/bff/pkg/sdui/snippets"
 )
 
-// ── Nudges, Tickers, Order Tracking & Atomic Molding Transformers (4 types) ────
+// ── Nudges, Tickers, Order Tracking, Atomic Molding & Spatial Transformers (6 types) ──
 
 func transformNudgeBar(input TransformInput) (snippets.SnippetEnvelope, error) {
 	props := cloneProps(input.Props)
@@ -217,4 +218,64 @@ func ensureComposedContainerChildren(node *snippets.ComposedNode) {
 	for i := range node.Children {
 		ensureComposedContainerChildren(&node.Children[i])
 	}
+}
+
+func transformCustomSlot(input TransformInput) (snippets.SnippetEnvelope, error) {
+	props := cloneProps(input.Props)
+	var data snippets.CustomSlotSnippetData
+	if err := decodeMapToStruct(props, &data); err != nil {
+		return snippets.SnippetEnvelope{}, fmt.Errorf("transformer: decode %s: %w", snippets.SnippetTypeCustomSlot, err)
+	}
+	if strings.TrimSpace(data.SlotID) == "" {
+		data.SlotID = resolveSnippetID(input)
+	}
+	return wrapEnvelope(input, snippets.SnippetTypeCustomSlot, data), nil
+}
+
+func transformGraphCanvas(input TransformInput) (snippets.SnippetEnvelope, error) {
+	props := cloneProps(input.Props)
+	promoteTextFields(props, "title", "subtitle")
+
+	var data snippets.GraphCanvasSnippetData
+	if err := decodeMapToStruct(props, &data); err != nil {
+		return snippets.SnippetEnvelope{}, fmt.Errorf("transformer: decode %s: %w", snippets.SnippetTypeGraphCanvas, err)
+	}
+	if strings.TrimSpace(data.CanvasID) == "" {
+		data.CanvasID = resolveSnippetID(input)
+	}
+	if data.HeightDp <= 0 {
+		data.HeightDp = snippets.DefaultGraphHeightDp
+	}
+	if data.MinZoom <= 0 {
+		data.MinZoom = snippets.DefaultGraphMinZoom
+	}
+	if data.MaxZoom <= 0 {
+		data.MaxZoom = snippets.DefaultGraphMaxZoom
+	}
+	if data.AllowPan == nil {
+		data.AllowPan = atoms.BoolPtr(true)
+	}
+	if data.AllowZoom == nil {
+		data.AllowZoom = atoms.BoolPtr(true)
+	}
+	if data.AllowNodeDrag == nil {
+		data.AllowNodeDrag = atoms.BoolPtr(true)
+	}
+	if data.Nodes == nil {
+		data.Nodes = []snippets.GraphNodeSpec{}
+	}
+	for i := range data.Nodes {
+		if data.Nodes[i].Draggable == nil {
+			data.Nodes[i].Draggable = atoms.BoolPtr(true)
+		}
+	}
+	if data.Edges == nil {
+		data.Edges = []snippets.GraphEdgeSpec{}
+	}
+	for i := range data.Edges {
+		if data.Edges[i].Style == "" {
+			data.Edges[i].Style = snippets.GraphEdgeBezier
+		}
+	}
+	return wrapEnvelope(input, snippets.SnippetTypeGraphCanvas, data), nil
 }

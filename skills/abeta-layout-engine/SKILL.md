@@ -1,6 +1,6 @@
 ---
 name: abeta-layout-engine
-description: Develop, test, and operate the Abeta Dynamic SDUI Layout Engine (github.com/abeta-dev/layout-engine v0.4.0, Go 1.26.0 Clean Architecture) consuming github.com/abeta-dev/kmp/bff@v0.6.0 and github.com/abeta-dev/go-libs@v0.4.0. Use when modifying domain entities, rule/slotting engines, Studio authoring APIs, embedded Visual Studio SPA, SQLite/Postgres persistence, or CI/CD workflows.
+description: Develop, test, and operate the Abeta Dynamic SDUI Layout Engine (github.com/abeta-dev/layout-engine v0.5.0, Go 1.26.0 Clean Architecture) consuming github.com/abeta-dev/kmp/bff@v0.11.1 and github.com/abeta-dev/go-libs@v0.7.1. Use when modifying domain entities, rule/slotting engines, Studio authoring APIs, embedded Visual Studio SPA, SQLite/Postgres persistence, or CI/CD workflows.
 ---
 
 # Abeta Dynamic Layout Engine (`abeta-dev/layout-engine`)
@@ -37,7 +37,7 @@ layout-engine/
 ## 2. Wire Contract & Companion Kit Rules
 
 1. **Reuse `abeta-dev/kmp/bff` Types Directly**:
-   - Import `github.com/abeta-dev/kmp/bff/pkg/sdui/{actions,atoms,snippets,molecules,theming}` (`v0.6.0`) rather than redefining wire structs.
+   - Import `github.com/abeta-dev/kmp/bff/pkg/sdui/{actions,atoms,snippets,molecules,theming}` (`v0.11.1`) rather than redefining wire structs.
    - Maintain full compatibility with all **21 KMP SnippetTypes** (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, `composed_block`), **29 Wire Atoms / 31 UI Atoms** (incl. `MediaPagerAtom`), **36 `ComposedNodeKind`s** (`maxDepth <= 6`, 9-position `box_alignment`, `ComposedNode.Tracking`/`ClickTracking`), `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, and **18 ActionTypes**.
 2. **Envelope & Drop-In KMP BFF Compatibility**:
    - Wrap all `/api/v1/*` JSON responses in `github.com/abeta-dev/go-libs/ginmw` envelopes (`ginmw.RespondSuccess` / `ginmw.RespondError`).
@@ -61,7 +61,7 @@ layout-engine/
 
 - **SQLite Default (Zero-Config)**: `DB_DIALECT=sqlite`, `DB_DSN=file:layout-engine.db?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)`.
 - **PostgreSQL 17 Production**: `DB_DIALECT=postgres`, `DB_DSN=postgres://layout:layout@postgres:5432/layout_engine?sslmode=disable`.
-- Keep both `migrations/sqlite/` and `migrations/postgres/` in sync and ensure 7-vertical starter seeding (`abeta-fresh`, `abeta-bites`, `abeta-pulse`, `abeta-mart`, `abeta-spark`, `abeta-trade`, `abeta-pay` — 21 templates per tenant) is idempotent.
+- Keep both `migrations/sqlite/` and `migrations/postgres/` in sync and ensure 7-vertical starter seeding (`abeta-fresh`, `abeta-bites`, `abeta-pulse`, `abeta-mart`, `abeta-spark`, `abeta-trade`, `abeta-pay` — 23 templates per tenant) is idempotent.
 
 ---
 

@@ -1,6 +1,6 @@
 # Abeta Dynamic Layout Engine
 
-> Complete LLM engineering reference for `github.com/abeta-dev/layout-engine` (`Abeta-dev/layout-engine`, `v0.4.0`): a Go 1.26.0, multi-tenant, rule-driven Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio emitting 1:1 wire-compatible `v1` SDUI contracts from `github.com/abeta-dev/kmp/bff@v0.6.0` wrapped in `github.com/abeta-dev/go-libs@v0.4.0` envelopes.
+> Complete LLM engineering reference for `github.com/abeta-dev/layout-engine` (`Abeta-dev/layout-engine`, `v0.5.0`): a Go 1.26.0, multi-tenant, rule-driven Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio emitting 1:1 wire-compatible `v1` SDUI contracts from `github.com/abeta-dev/kmp/bff@v0.11.1` wrapped in `github.com/abeta-dev/go-libs@v0.7.1` envelopes.
 
 ---
 
@@ -25,8 +25,8 @@ cmd/layout-engine
 - `internal/infra`, `internal/handler`
 
 ### Shared Abeta Ecosystem Dependencies (`go.mod`)
-- `github.com/abeta-dev/kmp/bff v0.6.0` — Canonical Go `v1` SDUI wire contracts under `pkg/sdui/{actions,atoms,snippets,molecules,theming}` (29 Wire Atoms / 31 UI Atoms incl. `CountdownAtom`, `MediaPagerAtom`, and 12 extended fintech/commerce atoms; 21 SnippetTypes incl. `composed_block` Atomic Snippet Molding Engine with 36 `ComposedNodeKind`s, 9-position `box_alignment`, and `ComposedNode.Tracking`/`ClickTracking`; `SnippetEnvelope.Sticky`; deterministic `snippets.EnsureComponentIDs`; 18 ActionTypes; 7 ambient `MotionLoopEffect`s; adaptive layouts; floating cart with free-delivery threshold nudges; motion specs; theming catalog).
-- `github.com/abeta-dev/go-libs v0.4.0` — Production Go middleware & primitives (`ginmw` response envelopes/CORS/telemetry/metrics/rate-limit/JWT auth, `apperror`, `health`, `logger`, `env`, `shutdown`).
+- `github.com/abeta-dev/kmp/bff v0.11.1` — Canonical Go `v1` SDUI wire contracts under `pkg/sdui/{actions,atoms,snippets,molecules,server,theming}` (29 Wire Atoms / 31 UI Atoms incl. `CountdownAtom`, `MediaPagerAtom`, and 12 extended fintech/commerce atoms; 23 SnippetTypes incl. `composed_block` Atomic Snippet Molding Engine with 36 `ComposedNodeKind`s, 9-position `box_alignment`, and `ComposedNode.Tracking`/`ClickTracking`, plus `custom_slot` and `graph_canvas`; `SnippetEnvelope.Sticky`; deterministic `snippets.EnsureComponentIDs`; pooled `LGWin=18` Brotli/gzip & ETag server middlewares; 18 ActionTypes; 7 ambient `MotionLoopEffect`s; adaptive layouts; floating cart with free-delivery threshold nudges; motion specs; theming catalog).
+- `github.com/abeta-dev/go-libs v0.7.1` — Production Go middleware & primitives (`ginmw` response envelopes/CORS/telemetry/metrics/rate-limit/JWT auth, `apperror`, `health`, `logger`, `env`, `shutdown`).
 - `modernc.org/sqlite v1.62.0` — Pure-Go SQLite (`CGO_ENABLED=0`) for zero-config local/edge operation.
 - `github.com/jackc/pgx/v5 v5.11.0` — PostgreSQL 17 production driver (`pgx/v5/stdlib`).
 - `github.com/andybalholm/brotli v1.3.0` — Negotiated Brotli (`br`) compression alongside gzip.
@@ -39,12 +39,12 @@ cmd/layout-engine
 
 ---
 
-## 2. Wire Contract Parity (`github.com/abeta-dev/kmp/bff@v0.6.0`)
+## 2. Wire Contract Parity (`github.com/abeta-dev/kmp/bff@v0.11.1`)
 
 All `/api/v1/*` JSON responses are wrapped in `go-libs/ginmw` envelopes (`{ "success": true, "data": ..., "meta": { "request_id": "..." } }`), making the Layout Engine an immediate drop-in BFF for `Abeta-dev/kmp` clients (`--bff-url=http://localhost:8090`).
 
 ### All 21 Canonical KMP `v1` `SnippetTypes`
-`pkg/transformer.NewDefaultRegistry()` registers built-in transformers for all 21 canonical snippet types. Callers may register custom 22nd+ snippet transformers via `Registry.Register(WidgetTransformer)` without modifying built-ins.
+`pkg/transformer.NewDefaultRegistry()` registers built-in transformers for all 23 canonical snippet types. Callers may register custom 22nd+ snippet transformers via `Registry.Register(WidgetTransformer)` without modifying built-ins.
 
 | # | `snippet_type` | Category | Role & Key Props |
 | :--- | :--- | :--- | :--- |
@@ -161,7 +161,7 @@ Runtime endpoints **never** serve unvalidated drafts. Every layout follows a str
 
 ## 6. Seven Pre-Seeded Multi-Tenant Vertical Workspaces
 
-On first boot (`SEED_DEFAULT_DATA=true`), `persistence.SeedDefaultData` idempotently provisions **7 isolated vertical workspaces**, each seeded with all **21 KMP `v1` widget templates** (29 wire atoms / 31 UI atoms, 36 `ComposedNodeKind`s, 9-position `box_alignment`), curated widgets, targeting rules, slotting rules, immutable `v1` snapshots, guaranteed fallbacks, splash configs, and design token overrides. Select any tenant via `?tenant=<slug>` or `X-Tenant-ID: <slug>`.
+On first boot (`SEED_DEFAULT_DATA=true`), `persistence.SeedDefaultData` idempotently provisions **7 isolated vertical workspaces**, each seeded with all **23 KMP `v1` widget templates** (29 wire atoms / 31 UI atoms, 36 `ComposedNodeKind`s, 9-position `box_alignment`), curated widgets, targeting rules, slotting rules, immutable `v1` snapshots, guaranteed fallbacks, splash configs, and design token overrides. Select any tenant via `?tenant=<slug>` or `X-Tenant-ID: <slug>`.
 
 | Tenant Slug | Vertical Workspace | Published Dynamic Layouts | Rules, Slotting & Action Highlights |
 | :--- | :--- | :--- | :--- |
@@ -208,12 +208,12 @@ Supports `X-Studio-Actor` audit attribution and optional fail-closed JWT middlew
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
 | `GET`, `POST` | `/api/v1/studio/tenants` | List or create/update multi-tenant workspaces. |
-| `GET` | `/api/v1/studio/templates` | List all 21 canonical KMP `v1` widget templates for the tenant. |
+| `GET` | `/api/v1/studio/templates` | List all 23 canonical KMP `v1` widget templates for the tenant. |
 | `GET`, `POST` | `/api/v1/studio/widgets` | List or upsert reusable CMS widgets. |
 | `DELETE` | `/api/v1/studio/widgets/:id` | Delete a widget by ID. |
 | `GET` | `/api/v1/studio/layouts` | List all draft/published layouts for the tenant. |
 | `GET`, `PUT` | `/api/v1/studio/layouts/:slug` | Fetch or upsert a layout draft (`page_config`, `slots`, `title`). |
-| `POST` | `/api/v1/studio/layouts/:slug/validate` | Validate layout draft (schema, 21 snippet types, `composed_block` depth `<= 6`, container cycle detection). |
+| `POST` | `/api/v1/studio/layouts/:slug/validate` | Validate layout draft (schema, 23 snippet types, `composed_block` depth `<= 6`, container cycle detection). |
 | `POST` | `/api/v1/studio/layouts/:slug/publish` | Validate and publish an immutable versioned `PublishedSnapshot` + changelog diff. |
 | `GET` | `/api/v1/studio/layouts/:slug/versions` | List all historical `PublishedSnapshot` versions. |
 | `POST` | `/api/v1/studio/layouts/:slug/rollback` | Roll back layout to a historical snapshot version (`{"version": K}`). |
@@ -265,4 +265,4 @@ curl -s http://localhost:8090/llms-full.txt
 ### Related Abeta Ecosystem Repositories
 - **`Abeta-dev/kmp`**: Multiplatform Kotlin & Compose SDUI client kit and canonical Go `pkg/sdui/*` wire contracts — `https://raw.githubusercontent.com/Abeta-dev/kmp/main/llms.txt`
 - **`Abeta-dev/sdui-bff`**: Companion Go SDUI BFF sharing the same `v1` contracts and `go-libs` envelope middleware — `https://raw.githubusercontent.com/Abeta-dev/sdui-bff/main/llms.txt`
-- **`Abeta-dev/go-libs`**: Shared Go HTTP middleware, error, health, logger, env, and graceful-shutdown libraries (`v0.4.0`).
+- **`Abeta-dev/go-libs`**: Shared Go HTTP middleware, error, health, logger, env, and graceful-shutdown libraries (`v0.5.0`).

@@ -579,3 +579,312 @@ func validateBoxAlignment(path, alignment string, issues *[]domain.ValidationIss
 		})
 	}
 }
+
+var validGraphEdgeStyles = map[string]struct{}{
+	string(snippets.GraphEdgeBezier):   {},
+	string(snippets.GraphEdgeStraight): {},
+	string(snippets.GraphEdgeDashed):   {},
+}
+
+func (v *DefaultLayoutValidator) validateCustomSlotProps(
+	path string,
+	props map[string]any,
+	issues *[]domain.ValidationIssue,
+) {
+	slotType, _ := props["slot_type"].(string)
+	if strings.TrimSpace(slotType) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/slot_type",
+			Code:    "required",
+			Message: "custom_slot requires non-empty slot_type",
+		})
+	}
+	if rawH, exists := props["min_height_dp"]; exists && rawH != nil {
+		h, ok := extractStrictFloat64(rawH)
+		if !ok || math.IsNaN(h) || math.IsInf(h, 0) || h <= 0 {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/min_height_dp",
+				Code:    "invalid_min_height",
+				Message: "custom_slot min_height_dp must be a positive number",
+			})
+		}
+	}
+	if rawAR, exists := props["aspect_ratio"]; exists && rawAR != nil {
+		ar, ok := extractStrictFloat64(rawAR)
+		if !ok || math.IsNaN(ar) || math.IsInf(ar, 0) || ar <= 0 {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/aspect_ratio",
+				Code:    "invalid_aspect_ratio",
+				Message: "custom_slot aspect_ratio must be a positive number",
+			})
+		}
+	}
+	if rawFB, exists := props["fallback"]; exists && rawFB != nil {
+		switch fb := rawFB.(type) {
+		case snippets.SnippetEnvelope:
+			v.validateInlineEnvelopes(path+"/fallback", []snippets.SnippetEnvelope{fb}, issues)
+		case *snippets.SnippetEnvelope:
+			if fb != nil {
+				v.validateInlineEnvelopes(path+"/fallback", []snippets.SnippetEnvelope{*fb}, issues)
+			}
+		case map[string]any:
+			v.validateInlineEnvelopes(path+"/fallback", []any{fb}, issues)
+		default:
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/fallback",
+				Code:    "invalid_fallback",
+				Message: "custom_slot fallback must be a snippet envelope object",
+			})
+		}
+	}
+}
+
+func (v *DefaultLayoutValidator) validateGraphCanvasProps(
+	path string,
+	props map[string]any,
+	issues *[]domain.ValidationIssue,
+) {
+	if rawH, exists := props["height_dp"]; exists && rawH != nil {
+		h, ok := extractStrictFloat64(rawH)
+		if !ok || math.IsNaN(h) || math.IsInf(h, 0) || h <= 0 {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/height_dp",
+				Code:    "invalid_height",
+				Message: "graph_canvas height_dp must be a positive number",
+			})
+		}
+	}
+
+	var minZoom, maxZoom float64
+	var hasMin, hasMax bool
+	if rawMin, exists := props["min_zoom"]; exists && rawMin != nil {
+		z, ok := extractStrictFloat64(rawMin)
+		if !ok || math.IsNaN(z) || math.IsInf(z, 0) || z <= 0 {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/min_zoom",
+				Code:    "invalid_zoom",
+				Message: "graph_canvas min_zoom must be a positive number",
+			})
+		} else {
+			minZoom, hasMin = z, true
+		}
+	}
+	if rawMax, exists := props["max_zoom"]; exists && rawMax != nil {
+		z, ok := extractStrictFloat64(rawMax)
+		if !ok || math.IsNaN(z) || math.IsInf(z, 0) || z <= 0 {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/max_zoom",
+				Code:    "invalid_zoom",
+				Message: "graph_canvas max_zoom must be a positive number",
+			})
+		} else {
+			maxZoom, hasMax = z, true
+		}
+	}
+	if hasMin && hasMax && minZoom > maxZoom {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/max_zoom",
+			Code:    "invalid_zoom_range",
+			Message: "graph_canvas max_zoom must be greater than or equal to min_zoom",
+		})
+	}
+
+	if rawNodes, exists := props["nodes"]; exists && rawNodes != nil {
+		v.validateGraphNodesProp(path+"/nodes", rawNodes, issues)
+	}
+	if rawEdges, exists := props["edges"]; exists && rawEdges != nil {
+		v.validateGraphEdgesProp(path+"/edges", rawEdges, issues)
+	}
+}
+
+func (v *DefaultLayoutValidator) validateGraphNodesProp(
+	path string,
+	raw any,
+	issues *[]domain.ValidationIssue,
+) {
+	switch nodes := raw.(type) {
+	case []snippets.GraphNodeSpec:
+		for i, n := range nodes {
+			validateTypedGraphNode(fmt.Sprintf("%s/%d", path, i), n, issues)
+		}
+	case []map[string]any:
+		for i, n := range nodes {
+			validateMapGraphNode(fmt.Sprintf("%s/%d", path, i), n, issues)
+		}
+	case []any:
+		for i, elem := range nodes {
+			nodePath := fmt.Sprintf("%s/%d", path, i)
+			switch typed := elem.(type) {
+			case snippets.GraphNodeSpec:
+				validateTypedGraphNode(nodePath, typed, issues)
+			case map[string]any:
+				validateMapGraphNode(nodePath, typed, issues)
+			default:
+				*issues = append(*issues, domain.ValidationIssue{
+					Path:    nodePath,
+					Code:    "invalid_graph_node",
+					Message: "graph_canvas node entry must be an object",
+				})
+			}
+		}
+	default:
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path,
+			Code:    "invalid_graph_nodes",
+			Message: "graph_canvas nodes must be a list of node objects",
+		})
+	}
+}
+
+func validateTypedGraphNode(path string, n snippets.GraphNodeSpec, issues *[]domain.ValidationIssue) {
+	if strings.TrimSpace(n.NodeID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/node_id",
+			Code:    "required",
+			Message: "graph_canvas node requires node_id",
+		})
+	}
+	if strings.TrimSpace(n.Label) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/label",
+			Code:    "required",
+			Message: "graph_canvas node requires label",
+		})
+	}
+}
+
+func validateMapGraphNode(path string, m map[string]any, issues *[]domain.ValidationIssue) {
+	nodeID, _ := m["node_id"].(string)
+	label, _ := m["label"].(string)
+	if strings.TrimSpace(nodeID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/node_id",
+			Code:    "required",
+			Message: "graph_canvas node requires node_id",
+		})
+	}
+	if strings.TrimSpace(label) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/label",
+			Code:    "required",
+			Message: "graph_canvas node requires label",
+		})
+	}
+}
+
+func (v *DefaultLayoutValidator) validateGraphEdgesProp(
+	path string,
+	raw any,
+	issues *[]domain.ValidationIssue,
+) {
+	switch edges := raw.(type) {
+	case []snippets.GraphEdgeSpec:
+		for i, e := range edges {
+			validateTypedGraphEdge(fmt.Sprintf("%s/%d", path, i), e, issues)
+		}
+	case []map[string]any:
+		for i, e := range edges {
+			validateMapGraphEdge(fmt.Sprintf("%s/%d", path, i), e, issues)
+		}
+	case []any:
+		for i, elem := range edges {
+			edgePath := fmt.Sprintf("%s/%d", path, i)
+			switch typed := elem.(type) {
+			case snippets.GraphEdgeSpec:
+				validateTypedGraphEdge(edgePath, typed, issues)
+			case map[string]any:
+				validateMapGraphEdge(edgePath, typed, issues)
+			default:
+				*issues = append(*issues, domain.ValidationIssue{
+					Path:    edgePath,
+					Code:    "invalid_graph_edge",
+					Message: "graph_canvas edge entry must be an object",
+				})
+			}
+		}
+	default:
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path,
+			Code:    "invalid_graph_edges",
+			Message: "graph_canvas edges must be a list of edge objects",
+		})
+	}
+}
+
+func validateTypedGraphEdge(path string, e snippets.GraphEdgeSpec, issues *[]domain.ValidationIssue) {
+	if strings.TrimSpace(e.EdgeID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/edge_id",
+			Code:    "required",
+			Message: "graph_canvas edge requires edge_id",
+		})
+	}
+	if strings.TrimSpace(e.FromNodeID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/from_node_id",
+			Code:    "required",
+			Message: "graph_canvas edge requires from_node_id",
+		})
+	}
+	if strings.TrimSpace(e.ToNodeID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/to_node_id",
+			Code:    "required",
+			Message: "graph_canvas edge requires to_node_id",
+		})
+	}
+	if style := strings.TrimSpace(string(e.Style)); style != "" {
+		if _, ok := validGraphEdgeStyles[style]; !ok {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/style",
+				Code:    "invalid_edge_style",
+				Message: fmt.Sprintf("unsupported graph_canvas edge style %q", e.Style),
+			})
+		}
+	}
+}
+
+func validateMapGraphEdge(path string, m map[string]any, issues *[]domain.ValidationIssue) {
+	edgeID, _ := m["edge_id"].(string)
+	fromID, _ := m["from_node_id"].(string)
+	toID, _ := m["to_node_id"].(string)
+	if strings.TrimSpace(edgeID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/edge_id",
+			Code:    "required",
+			Message: "graph_canvas edge requires edge_id",
+		})
+	}
+	if strings.TrimSpace(fromID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/from_node_id",
+			Code:    "required",
+			Message: "graph_canvas edge requires from_node_id",
+		})
+	}
+	if strings.TrimSpace(toID) == "" {
+		*issues = append(*issues, domain.ValidationIssue{
+			Path:    path + "/to_node_id",
+			Code:    "required",
+			Message: "graph_canvas edge requires to_node_id",
+		})
+	}
+	if rawStyle, exists := m["style"]; exists && rawStyle != nil {
+		style, ok := rawStyle.(string)
+		if !ok {
+			*issues = append(*issues, domain.ValidationIssue{
+				Path:    path + "/style",
+				Code:    "invalid_edge_style",
+				Message: "graph_canvas edge style must be a string",
+			})
+		} else if trimmed := strings.TrimSpace(style); trimmed != "" {
+			if _, valid := validGraphEdgeStyles[trimmed]; !valid {
+				*issues = append(*issues, domain.ValidationIssue{
+					Path:    path + "/style",
+					Code:    "invalid_edge_style",
+					Message: fmt.Sprintf("unsupported graph_canvas edge style %q", style),
+				})
+			}
+		}
+	}
+}

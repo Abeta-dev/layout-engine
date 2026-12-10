@@ -187,6 +187,16 @@ func resolveSnippetID(input TransformInput) string {
 
 func decodeTracking(raw map[string]any, ctx domain.RequestContext) (*atoms.TrackingMeta, error) {
 	interpolated := MergeAndInterpolateProps(raw, nil, ctx)
+	if rawProps, ok := interpolated["properties"].(map[string]any); ok {
+		strProps := make(map[string]string, len(rawProps))
+		for k, v := range rawProps {
+			if v == nil {
+				continue
+			}
+			strProps[k] = fmt.Sprint(v)
+		}
+		interpolated["properties"] = strProps
+	}
 	data, err := json.Marshal(interpolated)
 	if err != nil {
 		return nil, err
@@ -197,16 +207,6 @@ func decodeTracking(raw map[string]any, ctx domain.RequestContext) (*atoms.Track
 	}
 	if meta.EventName == "" && len(meta.Properties) == 0 {
 		return nil, nil
-	}
-	if len(meta.Properties) > 0 {
-		strProps := make(map[string]any, len(meta.Properties))
-		for k, v := range meta.Properties {
-			if v == nil {
-				continue
-			}
-			strProps[k] = fmt.Sprint(v)
-		}
-		meta.Properties = strProps
 	}
 	return &meta, nil
 }

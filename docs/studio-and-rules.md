@@ -10,7 +10,7 @@ The engine ships with a single-binary embedded Visual Layout Studio SPA served a
 
 From `/studio`, you can:
 1. **Switch Tenants** across all **7 pre-seeded vertical workspaces** (`abeta-fresh`, `abeta-bites`, `abeta-pulse`, `abeta-mart`, `abeta-spark`, `abeta-trade`, `abeta-pay`) or custom workspaces.
-2. **Browse all 21 KMP `v1` Snippet Templates** (`bff@v0.6.0`, **29 Wire Atoms / 31 UI Atoms** incl. `MediaPagerAtom`, including `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, and the **`composed_block`** Atomic Snippet Molding Engine with all **36 `ComposedNodeKind`s**, 9-position `box_alignment`, and node `Tracking`/`ClickTracking`) and inspect/create reusable **Widgets** using the built-in Studio Molder node-kind picker, `SnippetEnvelope.Sticky` headers, and 7 ambient `MotionLoopEffect`s (`pulse`, `shimmer`, `wiggle`, `float`, `heartbeat`, `glow_ring`, `marquee`).
+2. **Browse all 23 KMP `v1` Snippet Templates** (`kmp/bff@v0.11.1`, **29 Wire Atoms / 31 UI Atoms** incl. `MediaPagerAtom`, including `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, **`composed_block`** Atomic Snippet Molding Engine with all **36 `ComposedNodeKind`s**, 9-position `box_alignment`, and node `Tracking`/`ClickTracking`, plus `custom_slot` and `graph_canvas`) and inspect/create reusable **Widgets** using the built-in Studio Molder node-kind picker, `SnippetEnvelope.Sticky` headers, and 7 ambient `MotionLoopEffect`s (`pulse`, `shimmer`, `wiggle`, `float`, `heartbeat`, `glow_ring`, `marquee`).
 3. **Edit Draft Layouts**: reorder slots, bind targeting rules or UTC schedules per slot, lock critical hero banners with `pinned: true`, and configure page-level chrome (`ToolbarSpec`, `FloatingCartSpec` with free-delivery threshold nudges, `AdaptivePageSpec`, `PaginationSpec`, `PullToRefresh`).
 4. **Simulate Live Contexts**: preview either the active **Published Snapshot** or **Draft** (`POST /api/v1/studio/layouts/:slug/preview`) for any combination of platform, app version, city, zone, user segment, user ID, window class, dark mode, custom attributes, and simulated timestamp (`at`).
 5. **Inspect `ResolutionTrace`**: see exact matched rules, applied slotting rules, skipped slots, fallback usage, and resolution latency in milliseconds.
@@ -39,7 +39,7 @@ Calling `POST /api/v1/studio/layouts/:slug/validate` (and automatically during `
 - Non-empty, URL-safe `slug` matching `^[a-z0-9][a-z0-9_-]*$` and non-empty `title`.
 - Valid `page_config.adaptive_layout.layout_mode` (`single_column`, `centered`, or `split_pane`).
 - Unique non-empty `slot_id` across all slots.
-- Every enabled slot references an existing `widget_id` whose `snippet_type` is one of the **21 KMP `v1` SnippetTypes** (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, `composed_block`).
+- Every enabled slot references an existing `widget_id` whose `snippet_type` is one of the **23 KMP `v1` SnippetTypes** (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, `composed_block`).
 - Positive integer `columns` on `grid` widgets.
 - Valid inline snippet envelopes (`snippet_id` + supported `snippet_type`) on `carousel`, `grid`, `accordion`, and `tabs`.
 - Non-empty `id` and `title` on every tab entry in `tabs`.
@@ -122,9 +122,9 @@ Dynamic `SlottingRule` entries modify a published layout's base slot list at run
 
 ---
 
-## 6. Pre-Seeded Multi-Tenant Vertical Workspaces (7 Tenants · 21 SnippetTypes · 36 ComposedNodeKinds)
+## 6. Pre-Seeded Multi-Tenant Vertical Workspaces (7 Tenants · 23 SnippetTypes · 36 ComposedNodeKinds)
 
-On zero-config boot (`go run ./cmd/layout-engine`), `SeedDefaultData` idempotently populates **7 multi-tenant vertical workspaces**, each equipped with all **21 canonical KMP `v1` widget templates** (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, `composed_block`), curated widgets, targeting rules, dynamic slotting rules, immutable `v1` snapshots, guaranteed fallbacks, splash configs, and branded token overrides:
+On zero-config boot (`go run ./cmd/layout-engine`), `SeedDefaultData` idempotently populates **7 multi-tenant vertical workspaces**, each equipped with all **23 canonical KMP `v1` widget templates** (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, `composed_block`), curated widgets, targeting rules, dynamic slotting rules, immutable `v1` snapshots, guaranteed fallbacks, splash configs, and branded token overrides:
 
 | Tenant Slug | Workspace Name | Published Layouts | Rules & Slotting Highlights |
 | :--- | :--- | :--- | :--- |

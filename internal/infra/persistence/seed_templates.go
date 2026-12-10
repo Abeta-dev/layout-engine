@@ -10,7 +10,7 @@ import (
 	"github.com/abeta-dev/layout-engine/internal/domain"
 )
 
-// seedTemplates returns all 21 canonical KMP v1 SnippetType templates for a tenant.
+// seedTemplates returns all 23 canonical KMP v1 SnippetType templates for a tenant.
 // idPrefix keeps template primary keys globally unique across tenants while keeping
 // template_key canonical (e.g. "tmpl_composed_block") inside every workspace.
 func seedTemplates(tenantID, idPrefix string, now time.Time) []domain.WidgetTemplate {
@@ -374,6 +374,47 @@ func seedTemplates(tenantID, idPrefix string, now time.Time) []domain.WidgetTemp
 			desc:        "Server-molded recursive atomic tree (36 ComposedNodeKinds, 9-position box_alignment, depth <= 6) combining 7 layout containers (incl. scroll_row, grid) and 29 wire atoms (incl. text_field, switch, checkbox, slider, media_pager, radio_group, select, otp_input, chip, segmented_control, rating, price, badge, alert_banner, stat_tile, key_value_row, qr_code) without client app releases.",
 			props:       sampleComposedEnv.Data,
 			tags:        []string{"composed", "atomic", "molding"},
+		},
+		{
+			key:         "tmpl_custom_slot",
+			name:        "Host Custom View Slot",
+			snippetType: snippets.SnippetTypeCustomSlot,
+			desc:        "Host-registered native Compose/SwiftUI embed slot (e.g., live maps, AR preview, custom charts) with JSON initial_state, on_event actions, and SDUI fallback.",
+			props: snippets.CustomSlotSnippetData{
+				SlotID:      "sample_custom_slot",
+				SlotType:    "live_delivery_map",
+				MinHeightDp: atoms.IntPtr(220),
+				InitialState: map[string]any{
+					"city":       "{{city}}",
+					"show_rider": true,
+				},
+				OnEvent: map[string]actions.ActionTrigger{
+					"pin_selected": sampleToast,
+				},
+			},
+			tags: []string{"extensibility", "custom", "native"},
+		},
+		{
+			key:         "tmpl_graph_canvas",
+			name:        "Interactive Spatial Graph Canvas",
+			snippetType: snippets.SnippetTypeGraphCanvas,
+			desc:        "Pan/zoom/draggable 2D spatial node-and-edge canvas supporting bezier, straight, and dashed directed edges.",
+			props: snippets.GraphCanvasSnippetData{
+				CanvasID: "sample_graph_canvas",
+				Title:    ptrText(atoms.NewText("Fulfillment Topology", theming.TypographyTitleMedium, theming.ColorTextPrimary)),
+				Subtitle: ptrText(atoms.NewText("Live dark-store routing in {{city}}", theming.TypographyBodySmall, theming.ColorTextSecondary)),
+				HeightDp: snippets.DefaultGraphHeightDp,
+				MinZoom:  snippets.DefaultGraphMinZoom,
+				MaxZoom:  snippets.DefaultGraphMaxZoom,
+				Nodes: []snippets.GraphNodeSpec{
+					{NodeID: "hub_1", Label: "Dark Store", Subtitle: "Koramangala", Badge: "LIVE", X: 60, Y: 90, Draggable: atoms.BoolPtr(true), OnClick: &sampleToast},
+					{NodeID: "rider_1", Label: "Electric Fleet", Subtitle: "1.2 km", Badge: "8 MIN", X: 260, Y: 160, Draggable: atoms.BoolPtr(true), OnClick: &sampleToast},
+				},
+				Edges: []snippets.GraphEdgeSpec{
+					{EdgeID: "edge_1", FromNodeID: "hub_1", ToNodeID: "rider_1", Label: "Dispatch", Style: snippets.GraphEdgeBezier, Highlighted: true},
+				},
+			},
+			tags: []string{"spatial", "graph", "canvas"},
 		},
 	}
 

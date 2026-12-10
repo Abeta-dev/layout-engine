@@ -110,7 +110,7 @@ func composeSeedFallbackPage(layout domain.Layout, widgets map[string]domain.Wid
 		AdaptiveLayout: layout.PageConfig.AdaptiveLayout,
 		Tracking: &atoms.TrackingMeta{
 			EventName:  "page_loaded",
-			Properties: map[string]any{"page_id": layout.Slug, "fallback": "true"},
+			Properties: map[string]string{"page_id": layout.Slug, "fallback": "true"},
 		},
 	}
 	snippets.EnsureComponentIDs(&page)

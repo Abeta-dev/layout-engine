@@ -14,13 +14,13 @@ import (
 	"github.com/abeta-dev/layout-engine/pkg/transformer"
 )
 
-func TestDefaultRegistry_All21SnippetTypesRoundTrip(t *testing.T) {
+func TestDefaultRegistry_All23SnippetTypesRoundTrip(t *testing.T) {
 	t.Parallel()
 
 	reg := transformer.NewDefaultRegistry()
 	supported := reg.SupportedTypes()
-	if len(supported) != 21 {
-		t.Fatalf("SupportedTypes() len = %d, want 21 (%v)", len(supported), supported)
+	if len(supported) != 23 {
+		t.Fatalf("SupportedTypes() len = %d, want 23 (%v)", len(supported), supported)
 	}
 
 	ctx := domain.RequestContext{
@@ -335,6 +335,32 @@ func TestDefaultRegistry_All21SnippetTypesRoundTrip(t *testing.T) {
 				},
 			},
 		},
+		"w_custom_slot": {
+			ID:          "w_custom_slot",
+			SnippetType: snippets.SnippetTypeCustomSlot,
+			Active:      true,
+			Props: map[string]any{
+				"slot_type":     "live_delivery_map",
+				"min_height_dp": 220,
+				"initial_state": map[string]any{"city": "{{city}}"},
+			},
+		},
+		"w_graph_canvas": {
+			ID:          "w_graph_canvas",
+			SnippetType: snippets.SnippetTypeGraphCanvas,
+			Active:      true,
+			Props: map[string]any{
+				"title":    "Fulfillment Graph · {{city}}",
+				"subtitle": "Zone {{zone}}",
+				"nodes": []map[string]any{
+					{"node_id": "hub", "label": "Dark Store", "x": 40, "y": 80},
+					{"node_id": "rider", "label": "Rider", "x": 220, "y": 140},
+				},
+				"edges": []map[string]any{
+					{"edge_id": "e1", "from_node_id": "hub", "to_node_id": "rider"},
+				},
+			},
+		},
 	}
 
 	slots := []domain.LayoutSlot{
@@ -359,6 +385,8 @@ func TestDefaultRegistry_All21SnippetTypesRoundTrip(t *testing.T) {
 		{SlotID: "s_marquee_strip", WidgetID: "w_marquee_strip", Position: 18, Enabled: true},
 		{SlotID: "s_order_tracker", WidgetID: "w_order_tracker", Position: 19, Enabled: true},
 		{SlotID: "s_composed_block", WidgetID: "w_composed_block", Position: 20, Enabled: true},
+		{SlotID: "s_custom_slot", WidgetID: "w_custom_slot", Position: 21, Enabled: true},
+		{SlotID: "s_graph_canvas", WidgetID: "w_graph_canvas", Position: 22, Enabled: true},
 	}
 
 	pageCfg := domain.LayoutPageConfig{
@@ -426,12 +454,12 @@ func TestDefaultRegistry_All21SnippetTypesRoundTrip(t *testing.T) {
 	if decoded.Tracking == nil || decoded.Tracking.EventName != "page_view" {
 		t.Fatalf("expected page_view tracking meta, got %+v", decoded.Tracking)
 	}
-	if len(decoded.Snippets) != 21 {
-		t.Fatalf("expected 21 snippets, got %d", len(decoded.Snippets))
+	if len(decoded.Snippets) != 23 {
+		t.Fatalf("expected 23 snippets, got %d", len(decoded.Snippets))
 	}
 
-	// Verify every single one of the 21 snippet types decodes cleanly into its KMP wire struct.
-	seenTypes := make(map[string]bool, 21)
+	// Verify every single one of the 23 snippet types decodes cleanly into its KMP wire struct.
+	seenTypes := make(map[string]bool, 23)
 	for _, env := range decoded.Snippets {
 		seenTypes[env.SnippetType] = true
 		switch env.SnippetType {
@@ -571,11 +599,23 @@ func TestDefaultRegistry_All21SnippetTypesRoundTrip(t *testing.T) {
 			} else if d.Root.Children[0].Text == nil || d.Root.Children[0].Text.Text != "Loyalty Rewards · Bengaluru" {
 				t.Errorf("composed_block child interpolation failed: %+v", d.Root.Children[0])
 			}
+		case snippets.SnippetTypeCustomSlot:
+			d, err := snippets.DecodeSnippetData[snippets.CustomSlotSnippetData](env)
+			if err != nil || d.SlotID != "s_custom_slot" || d.SlotType != "live_delivery_map" || d.InitialState["city"] != "Bengaluru" {
+				t.Errorf("custom_slot decode failed: err=%v data=%+v", err, d)
+			}
+		case snippets.SnippetTypeGraphCanvas:
+			d, err := snippets.DecodeSnippetData[snippets.GraphCanvasSnippetData](env)
+			if err != nil || d.CanvasID != "s_graph_canvas" || d.HeightDp != snippets.DefaultGraphHeightDp || len(d.Nodes) != 2 || len(d.Edges) != 1 || d.Edges[0].Style != snippets.GraphEdgeBezier {
+				t.Errorf("graph_canvas decode failed: err=%v data=%+v", err, d)
+			} else if d.Title == nil || d.Title.Text != "Fulfillment Graph · Bengaluru" {
+				t.Errorf("graph_canvas title interpolation failed: %+v", d.Title)
+			}
 		}
 	}
 
-	if len(seenTypes) != 21 {
-		t.Fatalf("expected all 21 snippet types in page, got %d", len(seenTypes))
+	if len(seenTypes) != 23 {
+		t.Fatalf("expected all 23 snippet types in page, got %d", len(seenTypes))
 	}
 
 	// Ensure caller pageCfg was not mutated by interpolation.
@@ -646,8 +686,8 @@ func TestRegistry_CustomOCPTransformerAndCycleGuard(t *testing.T) {
 		},
 	})
 
-	if len(reg.SupportedTypes()) != 22 {
-		t.Fatalf("expected 22 supported types after custom registration, got %d", len(reg.SupportedTypes()))
+	if len(reg.SupportedTypes()) != 24 {
+		t.Fatalf("expected 24 supported types after custom registration, got %d", len(reg.SupportedTypes()))
 	}
 
 	env, err := reg.Transform(transformer.TransformInput{
