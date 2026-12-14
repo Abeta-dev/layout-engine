@@ -1,0 +1,56 @@
+name: Feature Request
+description: Propose a new SDUI capability, targeting rule operator, slotting behavior, Studio UX enhancement, or integration
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest an enhancement to **`Abeta-dev/layout-engine`**. Please review [docs/architecture.md](https://github.com/Abeta-dev/layout-engine/blob/main/docs/architecture.md) and [docs/kmp-integration.md](https://github.com/Abeta-dev/layout-engine/blob/main/docs/kmp-integration.md) so proposals preserve Clean Architecture and 1:1 `abeta-dev/kmp` wire parity.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement
+      description: What workflow, merchandising need, or engineering problem does this feature solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+      description: Describe the desired API, Studio UX, rule operator, or persistence behavior.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: layer
+    attributes:
+      label: Primary Architectural Layer
+      options:
+        - internal/domain & internal/engine (Pure Go)
+        - pkg/transformer (kmp/bff v1 wire parity)
+        - internal/usecase (ResolveService / StudioService / ActionService)
+        - internal/handler & Visual Layout Studio (/studio)
+        - internal/infra/persistence & migrations (SQLite + PostgreSQL)
+        - CI / Security / GitHub Agents
+        - Documentation / OpenAPI / llms.txt
+    validations:
+      required: true
+
+  - type: textarea
+    id: wire_parity
+    attributes:
+      label: KMP Wire Parity & Backward Compatibility Impact (Optional)
+      description: Does this require changes in `Abeta-dev/kmp` (`kmp/bff`) or `Abeta-dev/go-libs`, or new SQLite/PostgreSQL migrations?
+    validations:
+      required: false
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered (Optional)
+      description: Any workarounds or alternative designs you evaluated.
+    validations:
+      required: false

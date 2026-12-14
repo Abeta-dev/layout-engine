@@ -1,6 +1,6 @@
 # AGENTS.md — AI Coding Agent Guide for `abeta-dev/layout-engine`
 
-This file provides routing, architectural invariants, and verification gates for autonomous coding agents working in **`github.com/abeta-dev/layout-engine`** (`v0.5.0`, Go `1.26.0` Clean Architecture Dynamic SDUI Layout Engine & Visual Layout Studio).
+This file provides routing, architectural invariants, and verification gates for autonomous coding agents working in **`github.com/abeta-dev/layout-engine`** (`v0.5.1`, Go `1.26.0` Clean Architecture Dynamic SDUI Layout Engine & Visual Layout Studio).
 
 ---
 
@@ -18,7 +18,8 @@ Load the matching skill and Code Owner persona before planning or editing code:
 ### Multi-IDE & Multi-Model Entrypoints
 - **Claude Code**: [CLAUDE.md](CLAUDE.md)
 - **Gemini / Antigravity / Android Studio AI**: [GEMINI.md](GEMINI.md)
-- **GitHub Copilot & Codex**: [AGENTS.md](AGENTS.md)
+- **GitHub Copilot & Custom Agents**: [.github/copilot-instructions.md](.github/copilot-instructions.md) · `.github/instructions/` · `.github/agents/`
+- **Codex & Universal Agents**: [AGENTS.md](AGENTS.md)
 - **Code Ownership**: [.github/CODEOWNERS](.github/CODEOWNERS)
 
 ---
@@ -33,8 +34,8 @@ All changes MUST satisfy these invariants:
    - `internal/domain` and `internal/engine` MUST remain pure Go with **zero** imports of `github.com/gin-gonic/gin`, `net/http`, `database/sql`, `modernc.org/sqlite`, `github.com/jackc/pgx`, `internal/infra`, or `internal/handler`.
    - This invariant is enforced in CI by `internal/domain/arch_test.go`.
 2. **1:1 `abeta-dev/kmp` Wire Protocol Consumption**:
-   - Runtime pages, snippets, actions, and theming MUST emit typed v1 contracts directly from `github.com/abeta-dev/kmp/bff@v0.11.1` (`pkg/sdui/{actions,atoms,snippets,molecules,theming}` — 29 Wire Atoms / 31 UI Atoms incl. `MediaPagerAtom`, 23 SnippetTypes, 36 `ComposedNodeKind`s with 9-position `box_alignment` and `ComposedNode.Tracking`/`ClickTracking`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, 18 ActionTypes, 7 ambient `MotionLoopEffect`s, `AdaptivePageSpec`, `FloatingCartSpec` with free-delivery threshold nudges, `MotionSpec`).
-   - All `/api/v1/*` JSON responses MUST wrap payloads in `github.com/abeta-dev/go-libs@v0.7.1` `ginmw.Envelope` (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`) so KMP clients (`--bff-url=http://localhost:8090`) can use the Layout Engine as a drop-in BFF replacement.
+   - Runtime pages, snippets, actions, and theming MUST emit typed v1 contracts directly from `github.com/abeta-dev/kmp/bff@v0.11.2` (`pkg/sdui/{actions,atoms,snippets,molecules,theming}` — 29 Wire Atoms / 31 UI Atoms incl. `MediaPagerAtom`, 23 SnippetTypes, 36 `ComposedNodeKind`s with 9-position `box_alignment` and `ComposedNode.Tracking`/`ClickTracking`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, 18 ActionTypes, 7 ambient `MotionLoopEffect`s, `AdaptivePageSpec`, `FloatingCartSpec` with free-delivery threshold nudges, `MotionSpec`).
+   - All `/api/v1/*` JSON responses MUST wrap payloads in `github.com/abeta-dev/go-libs@v0.8.1` `ginmw.Envelope` (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`) so KMP clients (`--bff-url=http://localhost:8090`) can use the Layout Engine as a drop-in BFF replacement.
 3. **Safe Authoring, Snapshots, Rollback & Fallback Governance**:
    - Layouts follow `draft -> validate -> publish (immutable PublishedSnapshot) -> rollback` with automatic `ChangeLogEntry` JSON field diffs.
    - Runtime serving reads immutable `PublishedSnapshot` records—never unvalidated drafts (drafts are only evaluated via `POST /api/v1/studio/layouts/:slug/preview` with `draft: true`).
@@ -43,8 +44,8 @@ All changes MUST satisfy these invariants:
    - Default zero-config startup uses `PORT=8090`, `DB_DIALECT=sqlite`, and `DB_DSN=file:layout-engine.db?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)` with auto-migration and 7 pre-seeded multi-tenant vertical workspaces (`abeta-fresh` default, `abeta-bites`, `abeta-pulse`, `abeta-mart`, `abeta-spark`, `abeta-trade`, `abeta-pay`), each seeded with all 23 canonical KMP `v1` templates, curated widgets (including Express molecule molded `composed_block` widgets across all 36 `ComposedNodeKind`s and sticky search bars), targeting & slotting rules, and published dynamic pages.
    - Any schema or SQL query change MUST maintain parity across both `migrations/sqlite/` and `migrations/postgres/` and pass parameterized queries without SQL string interpolation.
 5. **Security, Transport & CI Hygiene**:
-   - Preserve Brotli/gzip compression, SHA-256 `ETag`/`304`, HTTP/1.1 + `h2c` + TLS HTTP/2 support, fail-closed `AUTH_REQUIRED=true` / `JWT_SECRET` validation, explicit minimal `permissions:` + `concurrency:` in every GitHub Actions workflow, and the unified `CI Quality Gate` (`ci-quality-gate`) aggregator job in `.github/workflows/ci.yml`.
-   - Secret scanning in CI MUST use the open-source MIT `gitleaks` CLI `v8.30.1` with SHA-256 verification—never paid-gated GitHub Actions wrappers.
+   - Preserve Brotli/gzip compression, SHA-256 `ETag`/`304`, HTTP/1.1 + `h2c` + TLS HTTP/2 support, fail-closed `AUTH_REQUIRED=true` / `JWT_SECRET` validation, explicit minimal `permissions:` + `concurrency:` + full commit-SHA action pinning (`persist-credentials: false`) in every GitHub Actions workflow, and the unified `CI Quality Gate` (`ci-quality-gate`) aggregator job in `.github/workflows/ci.yml`.
+   - Maintain continuous supply-chain security via `.github/workflows/codeql.yml` (`go` + `actions`), `.github/workflows/scorecard.yml` (OpenSSF Scorecard), `.github/dependabot.yml`, and SHA-256 verified MIT `gitleaks` CLI `v8.30.1` secret scanning—never paid-gated GitHub Actions wrappers.
 6. **Zero Legacy Brand Leaks & Zero Machine-Specific Paths**:
    - Strictly use `abeta-dev` / `Abeta-dev` and `github.com/abeta-dev/layout-engine`.
    - Never commit proprietary legacy brand names or local home-directory paths into source, docs, scripts, or workflows.

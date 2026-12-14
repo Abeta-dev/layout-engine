@@ -21,9 +21,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Run brand and machine-path hygiene check
         run: |
@@ -52,10 +53,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go 1.26.0
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.26.0"
           cache-dependency-path: go.sum
@@ -82,7 +85,7 @@ jobs:
 
       - name: Upload coverage artifact
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: go-coverage-sqlite
           path: coverage.out
@@ -108,10 +111,12 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Go 1.26.0
-        uses: actions/setup-go@v7
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.26.0"
           cache-dependency-path: go.sum
@@ -129,7 +134,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Build Docker image
         run: docker build --tag abeta-layout-engine:ci .
@@ -145,10 +152,16 @@ jobs:
       - docker-build
     steps:
       - name: Evaluate CI Quality Gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RES_HYGIENE: ${{ needs.hygiene-and-security.result }}
+          RES_SQLITE: ${{ needs.go-test-sqlite.result }}
+          RES_POSTGRES: ${{ needs.go-test-postgres.result }}
+          RES_DOCKER: ${{ needs.docker-build.result }}
         run: |
           echo "========================================================"
           echo "Evaluating CI Quality Gate"
-          echo "  Event: ${{ github.event_name }}"
+          echo "  Event: ${EVENT_NAME}"
           echo "========================================================"
 
           FAILED=0
@@ -164,10 +177,10 @@ jobs:
             fi
           }
 
-          check_job "Brand Hygiene, Docs Freshness & Secret Scan" "${{ needs.hygiene-and-security.result }}"
-          check_job "Go 1.26.0 Format, Vet, Race & SQLite Tests" "${{ needs.go-test-sqlite.result }}"
-          check_job "Go 1.26.0 PostgreSQL 17 Integration Tests" "${{ needs.go-test-postgres.result }}"
-          check_job "Verify OCI Container Build" "${{ needs.docker-build.result }}"
+          check_job "Brand Hygiene, Docs Freshness & Secret Scan" "${RES_HYGIENE}"
+          check_job "Go 1.26.0 Format, Vet, Race & SQLite Tests" "${RES_SQLITE}"
+          check_job "Go 1.26.0 PostgreSQL 17 Integration Tests" "${RES_POSTGRES}"
+          check_job "Verify OCI Container Build" "${RES_DOCKER}"
 
           if [ "$FAILED" -ne 0 ]; then
             echo "CI Quality Gate failed due to errors in upstream CI jobs." >&2

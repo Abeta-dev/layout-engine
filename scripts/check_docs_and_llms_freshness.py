@@ -66,11 +66,12 @@ def main() -> int:
         "docs/studio-and-rules.md",
         "skills/abeta-layout-engine/SKILL.md",
         "agents/layout-engine-owner.md",
+        ".github/copilot-instructions.md",
     ]:
         require(rel, f"kmp/bff@{bff_ver}", "kmp/bff version")
         require(rel, "23", "23 canonical snippet types count")
 
-    for rel in ["README.md", "AGENTS.md", "llms.txt", "llms-full.txt"]:
+    for rel in ["README.md", "AGENTS.md", "llms.txt", "llms-full.txt", ".github/copilot-instructions.md"]:
         require(rel, f"go-libs@{golibs_ver}", "go-libs version")
         require(rel, f"v{app_ver}", "layout-engine release version")
         require(rel, go_ver, "Go toolchain version")
@@ -84,11 +85,14 @@ def main() -> int:
     require("internal/handler/studio_assets/index.html", "All 23 Snippet Types", "Studio filter 23 snippet types")
     require("internal/handler/studio_assets/index.html", "23 built-in", "Studio template selector 23 built-in")
 
-    # 5. Guard against stale previous kmp/bff@v0.6.0 or go-libs@v0.4.0 in non-changelog docs.
+    # 5. Guard against stale previous kmp/bff or go-libs versions in non-changelog docs.
     stale_tokens = [
         "kmp/bff@v0.6.0",
         "bff@v0.6.0",
         "go-libs@v0.4.0",
+        "kmp/bff@v0.11.1",
+        "bff@v0.11.1",
+        "go-libs@v0.7.1",
         "21 KMP `v1`",
         "21 canonical",
         "21 snippet types",
@@ -100,6 +104,7 @@ def main() -> int:
         "CLAUDE.md",
         "GEMINI.md",
         "CONTRIBUTING.md",
+        "SECURITY.md",
         "llms.txt",
         "llms-full.txt",
         "docs/architecture.md",
@@ -107,6 +112,7 @@ def main() -> int:
         "docs/studio-and-rules.md",
         "skills/abeta-layout-engine/SKILL.md",
         "agents/layout-engine-owner.md",
+        ".github/copilot-instructions.md",
         "internal/handler/openapi.go",
     ]:
         text = read_text(rel)

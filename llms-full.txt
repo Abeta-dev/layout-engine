@@ -1,6 +1,6 @@
 # Abeta Dynamic Layout Engine
 
-> Complete LLM engineering reference for `github.com/abeta-dev/layout-engine` (`Abeta-dev/layout-engine`, `v0.5.0`): a Go 1.26.0, multi-tenant, rule-driven Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio emitting 1:1 wire-compatible `v1` SDUI contracts from `github.com/abeta-dev/kmp/bff@v0.11.1` wrapped in `github.com/abeta-dev/go-libs@v0.7.1` envelopes.
+> Complete LLM engineering reference for `github.com/abeta-dev/layout-engine` (`Abeta-dev/layout-engine`, `v0.5.1`): a Go 1.26.0, multi-tenant, rule-driven Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio emitting 1:1 wire-compatible `v1` SDUI contracts from `github.com/abeta-dev/kmp/bff@v0.11.2` wrapped in `github.com/abeta-dev/go-libs@v0.8.1` envelopes.
 
 ---
 
@@ -25,10 +25,10 @@ cmd/layout-engine
 - `internal/infra`, `internal/handler`
 
 ### Shared Abeta Ecosystem Dependencies (`go.mod`)
-- `github.com/abeta-dev/kmp/bff v0.11.1` — Canonical Go `v1` SDUI wire contracts under `pkg/sdui/{actions,atoms,snippets,molecules,server,theming}` (29 Wire Atoms / 31 UI Atoms incl. `CountdownAtom`, `MediaPagerAtom`, and 12 extended fintech/commerce atoms; 23 SnippetTypes incl. `composed_block` Atomic Snippet Molding Engine with 36 `ComposedNodeKind`s, 9-position `box_alignment`, and `ComposedNode.Tracking`/`ClickTracking`, plus `custom_slot` and `graph_canvas`; `SnippetEnvelope.Sticky`; deterministic `snippets.EnsureComponentIDs`; pooled `LGWin=18` Brotli/gzip & ETag server middlewares; 18 ActionTypes; 7 ambient `MotionLoopEffect`s; adaptive layouts; floating cart with free-delivery threshold nudges; motion specs; theming catalog).
-- `github.com/abeta-dev/go-libs v0.7.1` — Production Go middleware & primitives (`ginmw` response envelopes/CORS/telemetry/metrics/rate-limit/JWT auth, `apperror`, `health`, `logger`, `env`, `shutdown`).
-- `modernc.org/sqlite v1.62.0` — Pure-Go SQLite (`CGO_ENABLED=0`) for zero-config local/edge operation.
-- `github.com/jackc/pgx/v5 v5.11.0` — PostgreSQL 17 production driver (`pgx/v5/stdlib`).
+- `github.com/abeta-dev/kmp/bff v0.11.2` — Canonical Go `v1` SDUI wire contracts under `pkg/sdui/{actions,atoms,snippets,molecules,server,theming}` (29 Wire Atoms / 31 UI Atoms incl. `CountdownAtom`, `MediaPagerAtom`, and 12 extended fintech/commerce atoms; 23 SnippetTypes incl. `composed_block` Atomic Snippet Molding Engine with 36 `ComposedNodeKind`s, 9-position `box_alignment`, and `ComposedNode.Tracking`/`ClickTracking`, plus `custom_slot` and `graph_canvas`; `SnippetEnvelope.Sticky`; deterministic `snippets.EnsureComponentIDs`; pooled `LGWin=18` Brotli/gzip & ETag server middlewares; 18 ActionTypes; 7 ambient `MotionLoopEffect`s; adaptive layouts; floating cart with free-delivery threshold nudges; motion specs; theming catalog).
+- `github.com/abeta-dev/go-libs v0.8.1` — Production Go middleware & primitives (`ginmw` response envelopes/CORS/telemetry/metrics/rate-limit/JWT auth, `apperror`, `health`, `logger`, `env`, `shutdown`, with `golang.org/x/net v0.64.0` patching `GO-2026-7051` and `golang.org/x/crypto v0.60.0`).
+- `modernc.org/sqlite v1.64.0` — Pure-Go SQLite (`CGO_ENABLED=0`) for zero-config local/edge operation.
+- `github.com/jackc/pgx/v5 v5.13.0` — PostgreSQL 17 production driver (`pgx/v5/stdlib`).
 - `github.com/andybalholm/brotli v1.3.0` — Negotiated Brotli (`br`) compression alongside gzip.
 
 ### Dual Persistence & 10 Domain Store Ports
@@ -39,12 +39,12 @@ cmd/layout-engine
 
 ---
 
-## 2. Wire Contract Parity (`github.com/abeta-dev/kmp/bff@v0.11.1`)
+## 2. Wire Contract Parity (`github.com/abeta-dev/kmp/bff@v0.11.2`)
 
 All `/api/v1/*` JSON responses are wrapped in `go-libs/ginmw` envelopes (`{ "success": true, "data": ..., "meta": { "request_id": "..." } }`), making the Layout Engine an immediate drop-in BFF for `Abeta-dev/kmp` clients (`--bff-url=http://localhost:8090`).
 
-### All 21 Canonical KMP `v1` `SnippetTypes`
-`pkg/transformer.NewDefaultRegistry()` registers built-in transformers for all 23 canonical snippet types. Callers may register custom 22nd+ snippet transformers via `Registry.Register(WidgetTransformer)` without modifying built-ins.
+### All 23 Canonical KMP `v1` `SnippetTypes`
+`pkg/transformer.NewDefaultRegistry()` registers built-in transformers for all 23 canonical snippet types. Callers may register custom 24th+ snippet transformers via `Registry.Register(WidgetTransformer)` without modifying built-ins.
 
 | # | `snippet_type` | Category | Role & Key Props |
 | :--- | :--- | :--- | :--- |
@@ -69,6 +69,8 @@ All `/api/v1/*` JSON responses are wrapped in `go-libs/ginmw` envelopes (`{ "suc
 | 19 | `marquee_strip` | Nudges | Continuously scrolling horizontal announcement/offer ticker (`items`, `velocity_dp_per_sec` default `48`, `separator` default `"•"`) (`marquee_strip`). |
 | 20 | `order_tracker` | Live Tracking | Animated multi-stage live order milestone card (`order_code`, `headline`, `eta_countdown`, `eta_badge`, `rider_name`/`rider_caption`, `steps`, primary/secondary CTAs) (`order_tracker`). |
 | 21 | `composed_block` | Atomic Molding | Server-molded recursive atomic tree (`block_id`, `recipe_name`, `root`) supporting all **36 `ComposedNodeKind`s** (`column`, `row`, `box`, `card`, `flow_row`, `scroll_row`, `grid`, `text`, `button`, `tag`, `icon`, `image`, `avatar`, `progress`, `divider`, `spacer`, `stepper`, `countdown`, `rolling_counter`, `text_field`, `switch`, `checkbox`, `slider`, `media_pager`, `radio_group`, `select`, `otp_input`, `chip`, `segmented_control`, `rating`, `price`, `badge`, `alert_banner`, `stat_tile`, `key_value_row`, `qr_code`), 9-position `box_alignment` (`top_start`..`bottom_end`), `ComposedNode.Tracking`/`ClickTracking`, and `maxDepth <= 6`—inventing new cards server-side with zero client releases (`composed_block`). |
+| 22 | `custom_slot` | Extensibility | Native app-owned slot placeholder (`slot_type`, `min_height_dp`, `aspect_ratio`, optional inline `fallback` envelope) delegating to client-registered custom renderers with safe SDUI failover (`custom_slot`). |
+| 23 | `graph_canvas` | Visualization | Interactive node-edge diagram canvas (`nodes`, `edges`, `bezier`/`straight`/`dashed` styles, `height_dp`, `min_zoom`/`max_zoom`, pan/zoom/drag flags) for topologies, workflows, and entity graphs (`graph_canvas`). |
 
 ### 29 Wire Atoms / 31 UI Atoms, 7 Ambient `MotionLoopEffect`s, 18 Action Types & Page Chrome
 - **29 Wire Atoms (`pkg/sdui/atoms`) / 31 KMP UI Atoms**: Text, Icon, Tag, Button, Image, TextField, Divider, Spacer, Progress, Switch, Checkbox, Slider, Avatar, Skeleton, Stepper (`StepperAtom`), Countdown (`CountdownAtom`), MediaPager (`MediaPagerAtom`), plus 12 extended atoms (`RadioGroupAtom`, `SelectAtom`, `OtpInputAtom`, `ChipAtom`, `SegmentedControlAtom`, `RatingAtom`, `PriceAtom`, `BadgeAtom`, `AlertBannerAtom`, `StatTileAtom`, `KeyValueRowAtom`, `QrCodeAtom`) + `MotionSpec`, `LayoutConfig`, `TrackingMeta` (rendered alongside `UiSurfaceCard` & `UiRollingCounter` for 31 KMP UI atoms).
@@ -151,7 +153,7 @@ Before transforming each widget, `MergeAndInterpolateProps` deep-merges `slot.ov
 Runtime endpoints **never** serve unvalidated drafts. Every layout follows a strict governed lifecycle:
 
 1. **Draft Editing (`PUT /api/v1/studio/layouts/:slug`)**: Updates `Layout` draft metadata, `page_config`, and `slots` while recording a `ChangeLogEntry`.
-2. **Validation (`POST /api/v1/studio/layouts/:slug/validate`)**: `DefaultLayoutValidator` enforces URL-safe slug regex `^[a-z0-9][a-z0-9_-]*$`, non-empty title, valid `adaptive_layout.layout_mode` (`single_column`/`centered`/`split_pane`), unique `slot_id`s, valid active widgets across all 21 KMP `SnippetTypes`, positive `columns` on `grid`, non-empty tab `id`/`title`, valid inline container envelopes, `nudge_bar` non-empty `title` & optional `progress` in `0..1`, `marquee_strip` non-empty item `text`, `order_tracker` `headline` & `steps`, **`composed_block`** valid `root` across all **36 `ComposedNodeKind`s**, valid 9-position **`box_alignment`**, and **`maxDepth <= 6`**, plus recursive container **cycle detection (`cycle_detected`)**.
+2. **Validation (`POST /api/v1/studio/layouts/:slug/validate`)**: `DefaultLayoutValidator` enforces URL-safe slug regex `^[a-z0-9][a-z0-9_-]*$`, non-empty title, valid `adaptive_layout.layout_mode` (`single_column`/`centered`/`split_pane`), unique `slot_id`s, valid active widgets across all 23 KMP `SnippetTypes`, positive `columns` on `grid`, non-empty tab `id`/`title`, valid inline container envelopes, `nudge_bar` non-empty `title` & optional `progress` in `0..1`, `marquee_strip` non-empty item `text`, `order_tracker` `headline` & `steps`, **`composed_block`** valid `root` across all **36 `ComposedNodeKind`s**, valid 9-position **`box_alignment`**, and **`maxDepth <= 6`**, `custom_slot` (`slot_type`, `min_height_dp`, `aspect_ratio`, inline `fallback`), `graph_canvas` (`nodes`, `edges`, edge styles, `height_dp`, zoom bounds), plus recursive container **cycle detection (`cycle_detected`)**.
 3. **Immutable Snapshot Publishing (`POST /api/v1/studio/layouts/:slug/publish`)**: Re-validates the draft, increments `published_version`, freezes `PageConfig`, `Slots`, and `ResolvedWidgets` into an immutable `PublishedSnapshot`, and writes field-level JSON diffs (`[]DiffItem` with `add`/`remove`/`replace`) to `ChangeLogEntry` tagged with `X-Studio-Actor` (default `studio-admin`).
 4. **One-Call Rollback (`POST /api/v1/studio/layouts/:slug/rollback`)**: Restores any historical snapshot version `vK` as a brand-new immutable active version `vN+1` while preserving complete version history and audit diffs.
 5. **Guaranteed Automatic Fallback (`POST /api/v1/studio/layouts/:slug/fallback`)**: Promotes the latest published snapshot into a pre-validated `FallbackLayout`. If runtime snapshot loading or page composition fails, `ResolveService` automatically serves the `FallbackLayout`, attaches `X-Layout-Fallback: true`, and sets `ResolutionTrace.used_fallback = true` with `fallback_reason`.
@@ -265,4 +267,4 @@ curl -s http://localhost:8090/llms-full.txt
 ### Related Abeta Ecosystem Repositories
 - **`Abeta-dev/kmp`**: Multiplatform Kotlin & Compose SDUI client kit and canonical Go `pkg/sdui/*` wire contracts — `https://raw.githubusercontent.com/Abeta-dev/kmp/main/llms.txt`
 - **`Abeta-dev/sdui-bff`**: Companion Go SDUI BFF sharing the same `v1` contracts and `go-libs` envelope middleware — `https://raw.githubusercontent.com/Abeta-dev/sdui-bff/main/llms.txt`
-- **`Abeta-dev/go-libs`**: Shared Go HTTP middleware, error, health, logger, env, and graceful-shutdown libraries (`v0.5.0`).
+- **`Abeta-dev/go-libs`**: Shared Go HTTP middleware, error, health, logger, env, and graceful-shutdown libraries (`v0.8.1`).
