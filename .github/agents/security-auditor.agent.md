@@ -24,7 +24,7 @@ Audit code, configurations, dependencies, containers, and workflows across these
    - **Studio SPA XSS**: Inspect `internal/handler/studio_assets/{index.html,app.js}` for unsafe `innerHTML` / `insertAdjacentHTML` sinks with unescaped tenant, widget, layout, or prop data.
    - **Resource & Graph DoS**: Verify `DefaultLayoutValidator` enforces `composed_block` `maxDepth <= 6`, recursive container `cycle_detected`, URL-safe slug regex `^[a-z0-9][a-z0-9_-]*$`, safe regex error handling in `RuleEvaluator`, and the 8 MiB compression buffer cap.
 4. **Go Dependencies, Vulnerabilities & Container Hardening**:
-   - Inspect `go.mod` / `go.sum` for known CVEs (ensuring `go-libs >= v0.8.1`, `kmp/bff >= v0.11.2`, `golang.org/x/net >= v0.64.0` patching `GO-2026-7051`, `golang.org/x/crypto >= v0.60.0`).
+   - Inspect `go.mod` / `go.sum` for known CVEs (ensuring `go-libs >= v0.10.0`, `kmp/bff >= v0.11.3`, `golang.org/x/net >= v0.64.0` patching `GO-2026-7051`, `golang.org/x/crypto >= v0.60.0`).
    - Verify `Dockerfile` builds statically (`CGO_ENABLED=0`), runs as non-root UID `10001`, and avoids baking secrets or dev tools into the runtime image.
 5. **CI/CD & GitHub Actions Supply-Chain Security**:
    - Verify top-level `permissions: contents: read`, full 40-char commit SHA pinning, `persist-credentials: false`, zero `${{ github.event.* }}` interpolation in `run:` scripts, SHA-256 verification of downloaded binaries (`gitleaks`, `impeccable`), and strict fork-safety (`ai-pr-review.yml` double-checks `admin`/`write` collaborator permission and checks out trusted `main` only; `issue-triage.yml` uses zero secrets and zero checkout).

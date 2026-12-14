@@ -1,6 +1,6 @@
 # AGENTS.md — AI Coding Agent Guide for `abeta-dev/layout-engine`
 
-This file provides routing, architectural invariants, and verification gates for autonomous coding agents working in **`github.com/abeta-dev/layout-engine`** (`v0.5.1`, Go `1.26.0` Clean Architecture Dynamic SDUI Layout Engine & Visual Layout Studio).
+This file provides routing, architectural invariants, and verification gates for autonomous coding agents working in **`github.com/abeta-dev/layout-engine`** (`v0.5.2`, Go `1.26.0` Clean Architecture Dynamic SDUI Layout Engine & Visual Layout Studio).
 
 ---
 
@@ -34,8 +34,8 @@ All changes MUST satisfy these invariants:
    - `internal/domain` and `internal/engine` MUST remain pure Go with **zero** imports of `github.com/gin-gonic/gin`, `net/http`, `database/sql`, `modernc.org/sqlite`, `github.com/jackc/pgx`, `internal/infra`, or `internal/handler`.
    - This invariant is enforced in CI by `internal/domain/arch_test.go`.
 2. **1:1 `abeta-dev/kmp` Wire Protocol Consumption**:
-   - Runtime pages, snippets, actions, and theming MUST emit typed v1 contracts directly from `github.com/abeta-dev/kmp/bff@v0.11.2` (`pkg/sdui/{actions,atoms,snippets,molecules,theming}` — 29 Wire Atoms / 31 UI Atoms incl. `MediaPagerAtom`, 23 SnippetTypes, 36 `ComposedNodeKind`s with 9-position `box_alignment` and `ComposedNode.Tracking`/`ClickTracking`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, 18 ActionTypes, 7 ambient `MotionLoopEffect`s, `AdaptivePageSpec`, `FloatingCartSpec` with free-delivery threshold nudges, `MotionSpec`).
-   - All `/api/v1/*` JSON responses MUST wrap payloads in `github.com/abeta-dev/go-libs@v0.8.1` `ginmw.Envelope` (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`) so KMP clients (`--bff-url=http://localhost:8090`) can use the Layout Engine as a drop-in BFF replacement.
+   - Runtime pages, snippets, actions, and theming MUST emit typed v1 contracts directly from `github.com/abeta-dev/kmp/bff@v0.11.3` (`pkg/sdui/{actions,atoms,snippets,molecules,theming}` — 29 Wire Atoms / 31 UI Atoms incl. `MediaPagerAtom`, 23 SnippetTypes, 36 `ComposedNodeKind`s with 9-position `box_alignment` and `ComposedNode.Tracking`/`ClickTracking`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, 18 ActionTypes, 7 ambient `MotionLoopEffect`s, `AdaptivePageSpec`, `FloatingCartSpec` with free-delivery threshold nudges, `MotionSpec`).
+   - All `/api/v1/*` JSON responses MUST wrap payloads in `github.com/abeta-dev/go-libs@v0.10.0` `ginmw.Envelope` (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`) so KMP clients (`--bff-url=http://localhost:8090`) can use the Layout Engine as a drop-in BFF replacement.
 3. **Safe Authoring, Snapshots, Rollback & Fallback Governance**:
    - Layouts follow `draft -> validate -> publish (immutable PublishedSnapshot) -> rollback` with automatic `ChangeLogEntry` JSON field diffs.
    - Runtime serving reads immutable `PublishedSnapshot` records—never unvalidated drafts (drafts are only evaluated via `POST /api/v1/studio/layouts/:slug/preview` with `draft: true`).

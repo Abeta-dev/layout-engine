@@ -2784,7 +2784,7 @@ textarea {
   width: 100%;
 }
 
-/* Extended Wire Atoms (v0.11.2 — 23 SnippetTypes, 36 ComposedNodeKinds & 9-position box_alignment) */
+/* Extended Wire Atoms (v0.11.3 — 23 SnippetTypes, 36 ComposedNodeKinds & 9-position box_alignment) */
 .molder-helper-bar {
   border-color: var(--violet);
   background: var(--bg-elevated);

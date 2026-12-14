@@ -335,7 +335,7 @@ jobs:
 
               user_prompt = (
                   f"Review PR #{pr_number} (head {head_sha}) against the Abeta-dev/layout-engine architecture, security, "
-                  "SQLite/Postgres parity, kmp/bff v0.11.2 wire parity, Studio UI, and CI/workflow standards.\n"
+                  "SQLite/Postgres parity, kmp/bff v0.11.3 wire parity, Studio UI, and CI/workflow standards.\n"
                   + (f"Maintainer focus hint: {sanitize_untrusted(focus)}\n" if focus else "")
                   + "\n<UNTRUSTED_PR_DATA>\n"
                   + f"Title: {sanitize_untrusted(pr_data.get('title', ''))}\n"

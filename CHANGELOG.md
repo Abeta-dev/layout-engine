@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.5.2] - 2026-12-14
+
+### Changed
+- **Ecosystem Dependency Upgrade (`go-libs@v0.10.0`, `kmp/bff@v0.11.3`)**:
+  - Upgraded `github.com/abeta-dev/go-libs` from `v0.8.1` → **`v0.10.0`** and `github.com/abeta-dev/kmp/bff` from `v0.11.2` → **`v0.11.3`**.
+- **Container & GitHub Actions Maintenance (Dependabot `#3`, `#4`)**:
+  - Updated `Dockerfile` base images from `golang:1.26.0-alpine` → **`golang:1.27.5-alpine`** and `alpine:3.21` → **`alpine:3.25`** (`#3`).
+  - Updated SHA-pinned GitHub Actions in `.github/workflows/release.yml` (`#4`): `softprops/action-gh-release` (`2.6.2` → `3.0.5`), `docker/setup-qemu-action` (`3.7.0` → `4.4.0`), `docker/setup-buildx-action` (`3.12.0` → `4.4.1`), `docker/login-action` (`3.7.0` → `4.8.0`), `docker/metadata-action` (`5.10.0` → `6.2.0`), and `docker/build-push-action` (`6.19.2` → `7.4.0`).
+- Bumped `/openapi.json` to **`0.5.2`** and synchronized `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `SECURITY.md`, `llms.txt`, `llms-full.txt`, `docs/*.md`, `skills/abeta-layout-engine/SKILL.md`, `agents/layout-engine-owner.md`, `.github/` agent/instruction/workflow/template references, and `scripts/check_docs_and_llms_freshness.py` (`v0.5.2`, `go-libs@v0.10.0`, `kmp/bff@v0.11.3`).
+
 ## [0.5.1] - 2026-12-14
 
 ### Security

@@ -1,6 +1,6 @@
 # Architecture — Abeta Dynamic Layout Engine
 
-**Abeta Dynamic Layout Engine (`github.com/abeta-dev/layout-engine`, `v0.5.1`)** is a Go `1.26.0` Server-Driven UI (SDUI) control plane and runtime page resolver designed around **Clean Architecture**, the **Uncle Bob Dependency Rule**, and **1:1 wire compatibility** with [`abeta-dev/kmp`](https://github.com/Abeta-dev/kmp) (`github.com/abeta-dev/kmp/bff@v0.11.2`) and [`abeta-dev/go-libs`](https://github.com/Abeta-dev/go-libs) (`go-libs@v0.8.1`).
+**Abeta Dynamic Layout Engine (`github.com/abeta-dev/layout-engine`, `v0.5.2`)** is a Go `1.26.0` Server-Driven UI (SDUI) control plane and runtime page resolver designed around **Clean Architecture**, the **Uncle Bob Dependency Rule**, and **1:1 wire compatibility** with [`abeta-dev/kmp`](https://github.com/Abeta-dev/kmp) (`github.com/abeta-dev/kmp/bff@v0.11.3`) and [`abeta-dev/go-libs`](https://github.com/Abeta-dev/go-libs) (`go-libs@v0.10.0`).
 
 ---
 
