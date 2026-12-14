@@ -3,8 +3,8 @@ module github.com/abeta-dev/layout-engine
 go 1.26.0
 
 require (
-	github.com/abeta-dev/go-libs v0.8.1
-	github.com/abeta-dev/kmp/bff v0.11.2
+	github.com/abeta-dev/go-libs v0.10.0
+	github.com/abeta-dev/kmp/bff v0.11.3
 	github.com/gin-gonic/gin v1.12.0
 	github.com/google/uuid v1.6.0
 	github.com/jackc/pgx/v5 v5.13.0

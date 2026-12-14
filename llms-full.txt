@@ -1,6 +1,6 @@
 # Abeta Dynamic Layout Engine
 
-> Complete LLM engineering reference for `github.com/abeta-dev/layout-engine` (`Abeta-dev/layout-engine`, `v0.5.1`): a Go 1.26.0, multi-tenant, rule-driven Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio emitting 1:1 wire-compatible `v1` SDUI contracts from `github.com/abeta-dev/kmp/bff@v0.11.2` wrapped in `github.com/abeta-dev/go-libs@v0.8.1` envelopes.
+> Complete LLM engineering reference for `github.com/abeta-dev/layout-engine` (`Abeta-dev/layout-engine`, `v0.5.2`): a Go 1.26.0, multi-tenant, rule-driven Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio emitting 1:1 wire-compatible `v1` SDUI contracts from `github.com/abeta-dev/kmp/bff@v0.11.3` wrapped in `github.com/abeta-dev/go-libs@v0.10.0` envelopes.
 
 ---
 
@@ -25,8 +25,8 @@ cmd/layout-engine
 - `internal/infra`, `internal/handler`
 
 ### Shared Abeta Ecosystem Dependencies (`go.mod`)
-- `github.com/abeta-dev/kmp/bff v0.11.2` — Canonical Go `v1` SDUI wire contracts under `pkg/sdui/{actions,atoms,snippets,molecules,server,theming}` (29 Wire Atoms / 31 UI Atoms incl. `CountdownAtom`, `MediaPagerAtom`, and 12 extended fintech/commerce atoms; 23 SnippetTypes incl. `composed_block` Atomic Snippet Molding Engine with 36 `ComposedNodeKind`s, 9-position `box_alignment`, and `ComposedNode.Tracking`/`ClickTracking`, plus `custom_slot` and `graph_canvas`; `SnippetEnvelope.Sticky`; deterministic `snippets.EnsureComponentIDs`; pooled `LGWin=18` Brotli/gzip & ETag server middlewares; 18 ActionTypes; 7 ambient `MotionLoopEffect`s; adaptive layouts; floating cart with free-delivery threshold nudges; motion specs; theming catalog).
-- `github.com/abeta-dev/go-libs v0.8.1` — Production Go middleware & primitives (`ginmw` response envelopes/CORS/telemetry/metrics/rate-limit/JWT auth, `apperror`, `health`, `logger`, `env`, `shutdown`, with `golang.org/x/net v0.64.0` patching `GO-2026-7051` and `golang.org/x/crypto v0.60.0`).
+- `github.com/abeta-dev/kmp/bff v0.11.3` — Canonical Go `v1` SDUI wire contracts under `pkg/sdui/{actions,atoms,snippets,molecules,server,theming}` (29 Wire Atoms / 31 UI Atoms incl. `CountdownAtom`, `MediaPagerAtom`, and 12 extended fintech/commerce atoms; 23 SnippetTypes incl. `composed_block` Atomic Snippet Molding Engine with 36 `ComposedNodeKind`s, 9-position `box_alignment`, and `ComposedNode.Tracking`/`ClickTracking`, plus `custom_slot` and `graph_canvas`; `SnippetEnvelope.Sticky`; deterministic `snippets.EnsureComponentIDs`; pooled `LGWin=18` Brotli/gzip & ETag server middlewares; 18 ActionTypes; 7 ambient `MotionLoopEffect`s; adaptive layouts; floating cart with free-delivery threshold nudges; motion specs; theming catalog).
+- `github.com/abeta-dev/go-libs v0.10.0` — Production Go middleware & primitives (`ginmw` response envelopes/CORS/telemetry/metrics/rate-limit/JWT auth, `apperror`, `health`, `logger`, `env`, `shutdown`, with `golang.org/x/net v0.64.0` patching `GO-2026-7051` and `golang.org/x/crypto v0.60.0`).
 - `modernc.org/sqlite v1.64.0` — Pure-Go SQLite (`CGO_ENABLED=0`) for zero-config local/edge operation.
 - `github.com/jackc/pgx/v5 v5.13.0` — PostgreSQL 17 production driver (`pgx/v5/stdlib`).
 - `github.com/andybalholm/brotli v1.3.0` — Negotiated Brotli (`br`) compression alongside gzip.
@@ -39,7 +39,7 @@ cmd/layout-engine
 
 ---
 
-## 2. Wire Contract Parity (`github.com/abeta-dev/kmp/bff@v0.11.2`)
+## 2. Wire Contract Parity (`github.com/abeta-dev/kmp/bff@v0.11.3`)
 
 All `/api/v1/*` JSON responses are wrapped in `go-libs/ginmw` envelopes (`{ "success": true, "data": ..., "meta": { "request_id": "..." } }`), making the Layout Engine an immediate drop-in BFF for `Abeta-dev/kmp` clients (`--bff-url=http://localhost:8090`).
 
@@ -267,4 +267,4 @@ curl -s http://localhost:8090/llms-full.txt
 ### Related Abeta Ecosystem Repositories
 - **`Abeta-dev/kmp`**: Multiplatform Kotlin & Compose SDUI client kit and canonical Go `pkg/sdui/*` wire contracts — `https://raw.githubusercontent.com/Abeta-dev/kmp/main/llms.txt`
 - **`Abeta-dev/sdui-bff`**: Companion Go SDUI BFF sharing the same `v1` contracts and `go-libs` envelope middleware — `https://raw.githubusercontent.com/Abeta-dev/sdui-bff/main/llms.txt`
-- **`Abeta-dev/go-libs`**: Shared Go HTTP middleware, error, health, logger, env, and graceful-shutdown libraries (`v0.8.1`).
+- **`Abeta-dev/go-libs`**: Shared Go HTTP middleware, error, health, logger, env, and graceful-shutdown libraries (`v0.10.0`).
