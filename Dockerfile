@@ -3,7 +3,7 @@
 # -----------------------------------------------------------------------------
 # Stage 1: Build static Go 1.26.0 binary (CGO_ENABLED=0; pure-Go SQLite + pgx)
 # -----------------------------------------------------------------------------
-FROM golang:1.26.0-alpine AS builder
+FROM golang:1.27.5-alpine AS builder
 
 WORKDIR /src
 
@@ -27,7 +27,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
 # -----------------------------------------------------------------------------
 # Stage 2: Minimal non-root runtime image
 # -----------------------------------------------------------------------------
-FROM alpine:3.21
+FROM alpine:3.25
 
 LABEL org.opencontainers.image.title="abeta-layout-engine" \
       org.opencontainers.image.description="Abeta Dynamic SDUI Layout Engine & Visual Layout Studio" \
