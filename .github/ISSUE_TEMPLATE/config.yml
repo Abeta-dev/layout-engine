@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private Advisory)
+    url: https://github.com/Abeta-dev/layout-engine/security/advisories/new
+    about: Privately report security vulnerabilities via GitHub Private Vulnerability Reporting instead of opening a public issue.
+  - name: Abeta KMP Client Kit Issues
+    url: https://github.com/Abeta-dev/kmp/issues
+    about: Report multiplatform Compose / Kotlin client SDK issues in Abeta-dev/kmp.
+  - name: Architecture & Engineering Docs
+    url: https://github.com/Abeta-dev/layout-engine/blob/main/docs/architecture.md
+    about: Review Clean Architecture layers, 1:1 wire contracts, and Studio governance before opening an issue.

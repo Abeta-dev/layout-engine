@@ -1,15 +1,17 @@
 # Abeta Dynamic Layout Engine (`abeta-dev/layout-engine`)
 
 [![CI](https://github.com/Abeta-dev/layout-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Abeta-dev/layout-engine/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/Abeta-dev/layout-engine/actions/workflows/codeql.yml/badge.svg)](https://github.com/Abeta-dev/layout-engine/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Abeta-dev/layout-engine/badge)](https://scorecard.dev/viewer/?uri=github.com/Abeta-dev/layout-engine)
 [![Release](https://github.com/Abeta-dev/layout-engine/actions/workflows/release.yml/badge.svg)](https://github.com/Abeta-dev/layout-engine/actions/workflows/release.yml)
 [![Go 1.26.0](https://img.shields.io/badge/Go-1.26.0-00ADD8.svg?logo=go)](https://go.dev/)
 [![llms.txt](https://img.shields.io/badge/AI_Docs-llms.txt-10B981.svg)](llms.txt)
 [![Deploy to Render](https://img.shields.io/badge/Deploy_Free-Render-46E3B7.svg?logo=render&logoColor=black)](https://render.com/deploy?repo=https://github.com/Abeta-dev/layout-engine)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Abeta Dynamic Layout Engine** (`github.com/abeta-dev/layout-engine`, `v0.5.0`) is an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** written in **Go 1.26.0** with strict Clean Architecture.
+**Abeta Dynamic Layout Engine** (`github.com/abeta-dev/layout-engine`, `v0.5.1`) is an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** written in **Go 1.26.0** with strict Clean Architecture.
 
-Purpose-built for high-velocity quick-commerce storefronts, food delivery, event ticketing, multi-category marketplaces, swipe discovery, B2B wholesale RFQ flows, instant fintech payments & smart cards, and wearable glances, it emits **1:1 wire-compatible `v1` SDUI contracts** directly from [`github.com/abeta-dev/kmp/bff@v0.11.1`](https://github.com/Abeta-dev/kmp) wrapped in [`github.com/abeta-dev/go-libs@v0.7.1`](https://github.com/Abeta-dev/go-libs) envelopes—making it an immediate **drop-in BFF replacement** for **`abeta-dev/kmp`** clients across Android, iOS, macOS, Desktop JVM, WasmJS, watchOS, and Wear OS.
+Purpose-built for high-velocity quick-commerce storefronts, food delivery, event ticketing, multi-category marketplaces, swipe discovery, B2B wholesale RFQ flows, instant fintech payments & smart cards, and wearable glances, it emits **1:1 wire-compatible `v1` SDUI contracts** directly from [`github.com/abeta-dev/kmp/bff@v0.11.2`](https://github.com/Abeta-dev/kmp) wrapped in [`github.com/abeta-dev/go-libs@v0.8.1`](https://github.com/Abeta-dev/go-libs) envelopes—making it an immediate **drop-in BFF replacement** for **`abeta-dev/kmp`** clients across Android, iOS, macOS, Desktop JVM, WasmJS, watchOS, and Wear OS.
 
 ---
 
@@ -43,8 +45,8 @@ flowchart TB
     end
 
     subgraph Shared["Shared Abeta Ecosystem Contracts"]
-        KMP_WIRE["github.com/abeta-dev/kmp/bff@v0.11.1\npkg/sdui/{actions,atoms,snippets,molecules,theming}\n(29 Wire Atoms / 31 UI Atoms · 23 Snippets · 36 ComposedNodeKinds · 9-pos box_alignment · Sticky · EnsureComponentIDs · 18 Actions)"]
-        GOLIBS["github.com/abeta-dev/go-libs@v0.7.1\nginmw · apperror · health · logger · env · shutdown"]
+        KMP_WIRE["github.com/abeta-dev/kmp/bff@v0.11.2\npkg/sdui/{actions,atoms,snippets,molecules,theming}\n(29 Wire Atoms / 31 UI Atoms · 23 Snippets · 36 ComposedNodeKinds · 9-pos box_alignment · Sticky · EnsureComponentIDs · 18 Actions)"]
+        GOLIBS["github.com/abeta-dev/go-libs@v0.8.1\nginmw · apperror · health · logger · env · shutdown"]
     end
 
     KMP <-- "ginmw.Envelope + v1 PageResponse\n(X-Layout-Version, X-Layout-Fallback, ETag, Brotli)" --> HANDLER
@@ -116,7 +118,7 @@ Starts **`postgres:17-alpine`** + **`abeta-layout-engine`** with healthchecks, a
 | Capability | Details |
 | :--- | :--- |
 | **Multi-Tenant Isolation** | First-class `Tenant` scoping across templates, widgets, layouts, rules, slotting, snapshots, fallbacks, splash configs, token overrides, and audit logs (`?tenant=` or `X-Tenant-ID`, default `abeta-fresh`; 7 pre-seeded vertical workspaces including `abeta-pay`). |
-| **23 KMP `v1` Snippet Templates & Atomic Molding** | Full coverage of all 23 `abeta-dev/kmp` (`bff@v0.11.1`) SnippetTypes (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`,  **`composed_block`**, `custom_slot`, and `graph_canvas`), **29 Wire Atoms / 31 UI Atoms** (incl. `MediaPagerAtom`), all **36 `ComposedNodeKind`s** (depth `<= 6`, 9-position `box_alignment`, `ComposedNode.Tracking`/`ClickTracking`), `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, `FloatingCartSpec` free-delivery threshold nudges & 7 ambient `MotionLoopEffect`s. |
+| **23 KMP `v1` Snippet Templates & Atomic Molding** | Full coverage of all 23 `abeta-dev/kmp` (`bff@v0.11.2`) SnippetTypes (`header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`,  **`composed_block`**, `custom_slot`, and `graph_canvas`), **29 Wire Atoms / 31 UI Atoms** (incl. `MediaPagerAtom`), all **36 `ComposedNodeKind`s** (depth `<= 6`, 9-position `box_alignment`, `ComposedNode.Tracking`/`ClickTracking`), `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, `FloatingCartSpec` free-delivery threshold nudges & 7 ambient `MotionLoopEffect`s. |
 | **Deterministic Rule Evaluator** | `all` (AND) / `any` (OR) match modes across 13 operators: `eq`, `neq`, `in`, `not_in`, `gt`, `gte`, `lt`, `lte`, `semver_gte`, `semver_lt`, `contains`, `regex`, and deterministic FNV-1a `bucket_pct` (`%` rollouts). |
 | **UTC Schedule Windows** | Gate rules, layout slots, slotting injections, and splash screens by `start_at`/`end_at` timestamps, `days_of_week` (`0=Sun..6=Sat`), and half-open `start_hour_utc..end_hour_utc` windows (including overnight wrap-around like `22..4`). |
 | **Dynamic Slotting Engine** | Runtime `insert`, `prepend`, `append`, and `replace` widget injections ordered by `priority`, honoring `Pinned` base slots, preventing duplicate widgets, and re-indexing slots sequentially. |
@@ -168,7 +170,7 @@ Starts **`postgres:17-alpine`** + **`abeta-layout-engine`** with healthchecks, a
 - [docs/architecture.md](docs/architecture.md) — Clean Architecture layers, domain ports, dual-database schema, and runtime resolution pipeline
 - [docs/studio-and-rules.md](docs/studio-and-rules.md) — Visual Layout Studio workflows, rule operators, UTC schedule windows, dynamic slotting, snapshots, and curl cookbook
 - [docs/kmp-integration.md](docs/kmp-integration.md) — Integrating `abeta-dev/kmp` (`:sample-app`, `:storybook`, `:sdui-layout`, `:watch-companion`), context headers, actions, and caching
-- [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [GEMINI.md](GEMINI.md) — AI coding agent contracts and verification gates
+- [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [GEMINI.md](GEMINI.md) · [.github/copilot-instructions.md](.github/copilot-instructions.md) — AI coding agent contracts, scoped instructions (`.github/instructions/`), GitHub Custom Agents (`.github/agents/`), and verification gates
 - [skills/abeta-layout-engine/SKILL.md](skills/abeta-layout-engine/SKILL.md) · [agents/layout-engine-owner.md](agents/layout-engine-owner.md) — Domain skill & Code Owner review persona
 - Companion Abeta Ecosystem: [`Abeta-dev/kmp`](https://github.com/Abeta-dev/kmp) · [`Abeta-dev/sdui-bff`](https://github.com/Abeta-dev/sdui-bff) · [`Abeta-dev/go-libs`](https://github.com/Abeta-dev/go-libs)
 - [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) · [LICENSE](LICENSE)

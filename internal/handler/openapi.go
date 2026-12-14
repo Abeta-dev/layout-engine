@@ -26,8 +26,8 @@ func registerOpenAPIRoutes(engine *gin.Engine, serviceName string) {
 		"openapi": "3.1.0",
 		"info": map[string]any{
 			"title":       "Abeta Dynamic Layout Engine API",
-			"version":     "0.5.0",
-			"description": "Multi-tenant Server-Driven UI (SDUI) Layout Engine emitting v1 abeta-dev/kmp (bff@v0.11.1, kmp v0.10.1, go-libs@v0.7.1) PageResponse contracts across 7 vertical workspaces (abeta-fresh, abeta-bites, abeta-pulse, abeta-mart, abeta-spark, abeta-trade, abeta-pay), 29 wire atoms / 31 UI atoms (incl. MediaPagerAtom), 23 snippet types (adding custom_slot and graph_canvas), 36 ComposedNodeKinds with 9-position box_alignment & node Tracking/ClickTracking (Atomic Snippet Molding Engine), SnippetEnvelope.Sticky, deterministic snippets.EnsureComponentIDs, pooled LGWin=18 Brotli/gzip compression, 18 action types, rule targeting, UTC schedules, dynamic slotting, immutable snapshots, rollback, fallback protection, and embedded Visual Layout Studio (/studio).",
+			"version":     "0.5.1",
+			"description": "Multi-tenant Server-Driven UI (SDUI) Layout Engine emitting v1 abeta-dev/kmp (bff@v0.11.2, go-libs@v0.8.1) PageResponse contracts across 7 vertical workspaces (abeta-fresh, abeta-bites, abeta-pulse, abeta-mart, abeta-spark, abeta-trade, abeta-pay), 29 wire atoms / 31 UI atoms (incl. MediaPagerAtom), 23 snippet types (adding custom_slot and graph_canvas), 36 ComposedNodeKinds with 9-position box_alignment & node Tracking/ClickTracking (Atomic Snippet Molding Engine), SnippetEnvelope.Sticky, deterministic snippets.EnsureComponentIDs, pooled LGWin=18 Brotli/gzip compression, 18 action types, rule targeting, UTC schedules, dynamic slotting, immutable snapshots, rollback, fallback protection, and embedded Visual Layout Studio (/studio).",
 		},
 		"servers": []map[string]string{{"url": "/"}},
 		"paths": map[string]any{

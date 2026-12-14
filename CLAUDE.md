@@ -1,6 +1,6 @@
 # CLAUDE.md — Claude Code Instructions for `abeta-dev/layout-engine`
 
-This repository is **Abeta Dynamic Layout Engine (`github.com/abeta-dev/layout-engine`, `v0.5.0`)**, a standalone Go `1.26.0` Clean Architecture Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio consuming `github.com/abeta-dev/kmp/bff@v0.11.1` (29 Wire Atoms / 31 UI Atoms incl. `MediaPagerAtom`, 23 SnippetTypes, 36 `ComposedNodeKind`s, 9-position `box_alignment`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, 18 ActionTypes) and `github.com/abeta-dev/go-libs@v0.7.1`.
+This repository is **Abeta Dynamic Layout Engine (`github.com/abeta-dev/layout-engine`, `v0.5.1`)**, a standalone Go `1.26.0` Clean Architecture Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio consuming `github.com/abeta-dev/kmp/bff@v0.11.2` (29 Wire Atoms / 31 UI Atoms incl. `MediaPagerAtom`, 23 SnippetTypes, 36 `ComposedNodeKind`s, 9-position `box_alignment`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, 18 ActionTypes) and `github.com/abeta-dev/go-libs@v0.8.1`.
 
 Read [AGENTS.md](AGENTS.md) for the complete architectural contract. Below is the operational quick reference for every session.
 

@@ -1,0 +1,82 @@
+name: Bug Report
+description: Report a defect in the SDUI Layout Engine, Rule/Slotting Engine, Visual Layout Studio, or Persistence Layer
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue in **`Abeta-dev/layout-engine`**!
+        > **Security Notice**: Do **not** report security vulnerabilities here. Use [GitHub Private Vulnerability Reporting](https://github.com/Abeta-dev/layout-engine/security/advisories/new) instead.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Runtime SDUI API (/api/v1/*)
+        - Rule Evaluator & UTC Schedules (internal/engine)
+        - Dynamic Slotting & Validator (internal/engine)
+        - Wire Transformers & kmp/bff Parity (pkg/transformer)
+        - Visual Layout Studio SPA (/studio)
+        - Persistence & Migrations (SQLite / PostgreSQL)
+        - Docker / CI / Release
+        - Documentation / OpenAPI / llms.txt
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dialect
+    attributes:
+      label: Database Dialect
+      options:
+        - SQLite (default, modernc.org/sqlite)
+        - PostgreSQL 17 (pgx)
+        - Both / Not Applicable
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Layout Engine Version & Go Toolchain
+      placeholder: "e.g., v0.5.1, Go 1.26.0, linux/amd64"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear and concise summary of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Include curl commands, tenant slug, RequestContext headers/query params, or Studio steps.
+      placeholder: |
+        1. Start engine with `go run ./cmd/layout-engine`
+        2. Run `curl "http://localhost:8090/api/v1/pages/store-home?include_trace=true"`
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs Actual Behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, Stack Trace, or ResolutionTrace (Optional)
+      description: Paste sanitized logs or `?include_trace=true` output (redact any JWT secrets or credentials).
+      render: text
+    validations:
+      required: false

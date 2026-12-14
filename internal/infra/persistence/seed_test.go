@@ -403,7 +403,7 @@ func verifyTrackingStringProps(t *testing.T, owner string, tracking map[string]a
 
 func verifyPageEnvelopesDecode(t *testing.T, page snippets.PageResponse) {
 	t.Helper()
-	// page.Tracking.Properties is statically typed as map[string]string in kmp/bff v0.11.1.
+	// page.Tracking.Properties is statically typed as map[string]string in kmp/bff v0.11.2.
 	for _, env := range page.Snippets {
 		verifySnippetEnvelopeDecode(t, env)
 	}
@@ -411,7 +411,7 @@ func verifyPageEnvelopesDecode(t *testing.T, page snippets.PageResponse) {
 
 func verifySnippetEnvelopeDecode(t *testing.T, env snippets.SnippetEnvelope) {
 	t.Helper()
-	// env.Tracking.Properties is statically typed as map[string]string in kmp/bff v0.11.1.
+	// env.Tracking.Properties is statically typed as map[string]string in kmp/bff v0.11.2.
 
 	switch env.SnippetType {
 	case snippets.SnippetTypeHeader:

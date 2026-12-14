@@ -1,6 +1,6 @@
 # `abeta-dev/kmp` Client Integration & Wire Protocol Guide
 
-**Abeta Dynamic Layout Engine (`v0.5.0`)** consumes [`github.com/abeta-dev/kmp/bff@v0.11.1`](https://github.com/Abeta-dev/kmp) (`pkg/sdui/{actions,atoms,snippets,molecules,theming}`) and [`github.com/abeta-dev/go-libs@v0.7.1`](https://github.com/Abeta-dev/go-libs) (`ginmw.Envelope`) directly. Because both repositories share the exact same Go `v1` wire contracts, any **`abeta-dev/kmp`** client can switch from the static sample BFF to the Dynamic Layout Engine by changing a single base URL.
+**Abeta Dynamic Layout Engine (`v0.5.1`)** consumes [`github.com/abeta-dev/kmp/bff@v0.11.2`](https://github.com/Abeta-dev/kmp) (`pkg/sdui/{actions,atoms,snippets,molecules,theming}`) and [`github.com/abeta-dev/go-libs@v0.8.1`](https://github.com/Abeta-dev/go-libs) (`ginmw.Envelope`) directly. Because both repositories share the exact same Go `v1` wire contracts, any **`abeta-dev/kmp`** client can switch from the static sample BFF to the Dynamic Layout Engine by changing a single base URL.
 
 ---
 
@@ -33,7 +33,7 @@ In `kmp/storybook` (Desktop JVM, macOS Cocoa, iOS `AbetaStorybookKit`, or WasmJS
 
 ## 2. 1:1 `v1` SDUI Wire Contract Parity
 
-| Contract Surface | Source Package (`github.com/abeta-dev/kmp/bff@v0.11.1`) | Supported Elements |
+| Contract Surface | Source Package (`github.com/abeta-dev/kmp/bff@v0.11.2`) | Supported Elements |
 | :--- | :--- | :--- |
 | **23 Snippet Types** | `pkg/sdui/snippets` | `header_v1`, `banner_v1`, `metric_card`, `card_v1`, `action_row`, `form_v1`, `empty_state`, `divider`, `spacer`, `carousel`, `grid`, `tabs`, `accordion`, `product_card`, `search_bar`, `chip_group`, `swipe_deck`, `nudge_bar`, `marquee_strip`, `order_tracker`, `composed_block` (36 `ComposedNodeKind`s, 9-position `box_alignment`, `ComposedNode.Tracking`/`ClickTracking`, `maxDepth <= 6`), `custom_slot`, and `graph_canvas`, plus `SnippetEnvelope.Sticky` & `snippets.EnsureComponentIDs` |
 | **29 Wire Atoms / 31 UI Atoms** | `pkg/sdui/atoms` | Text, Icon, Tag, Button, Image, TextField, Divider, Spacer, Progress, Switch, Checkbox, Slider, Avatar, Skeleton, Stepper (`StepperAtom`), Countdown (`CountdownAtom`), MediaPager (`MediaPagerAtom`), plus 12 extended atoms (`RadioGroup`, `Select`, `OtpInput`, `Chip`, `SegmentedControl`, `Rating`, `Price`, `Badge`, `AlertBanner`, `StatTile`, `KeyValueRow`, `QrCode`) + `MotionSpec` (7 ambient `MotionLoopEffect`s), `LayoutConfig`, `TrackingMeta` |

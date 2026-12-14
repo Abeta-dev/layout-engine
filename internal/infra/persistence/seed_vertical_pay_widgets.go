@@ -10,8 +10,8 @@ import (
 	"github.com/abeta-dev/layout-engine/internal/domain"
 )
 
-// seedPayMetalCardComposedWidget molds an Abeta Metal hub card using the v0.5.0
-// extended atoms: AlertBanner, StatTile, Badge, Chip, Rating, and Price.
+// seedPayMetalCardComposedWidget molds an Abeta Metal hub card using the
+// extended wire atoms: AlertBanner, StatTile, Badge, Chip, Rating, and Price.
 func seedPayMetalCardComposedWidget(tenantID string, now time.Time) domain.Widget {
 	navSend := actions.NewNavigateAction("nav_metal_send", actions.NavigatePayload{Route: "/screens/pay-transfer"})
 	sendBtn := atoms.NewButton("btn_metal_send", "Send Money", "primary", &navSend)

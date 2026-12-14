@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.5.1] - 2026-12-14
+
+### Security
+- **Ecosystem Security Patch (`GO-2026-7051`, `go-libs@v0.8.1`, `kmp/bff@v0.11.2`)**:
+  - Upgraded `github.com/abeta-dev/go-libs` from `v0.7.1` → **`v0.8.1`** and `github.com/abeta-dev/kmp/bff` from `v0.11.1` → **`v0.11.2`**, pulling **`golang.org/x/net v0.64.0`** (patching `GO-2026-7051`) and **`golang.org/x/crypto v0.60.0`**.
+  - Updated `SECURITY.md` supported series (`0.5.x`), 23 canonical `SnippetTypes` validation coverage, and supply-chain controls.
+- **Supply-Chain & Static Security Workflows (`.github/workflows/`, `.github/dependabot.yml`)**:
+  - Added SHA-pinned **CodeQL** workflow (`.github/workflows/codeql.yml`) scanning both `go` (`build-mode: autobuild`) and `actions` (`build-mode: none`).
+  - Added SHA-pinned **OpenSSF Scorecard** workflow (`.github/workflows/scorecard.yml`) publishing SARIF security findings and public badge results (`publish_results: true`).
+  - Added weekly grouped **Dependabot** updates (`.github/dependabot.yml`) across `gomod`, `github-actions`, and `docker`.
+  - Pinned all GitHub Actions in `.github/workflows/{ci,release}.yml` to full 40-character commit SHAs with `persist-credentials: false` and env-bound variables.
+
+### Added
+- **GitHub Copilot Custom Agents, Scoped Instructions & Fork-Safe Agent Workflows**:
+  - Added `.github/copilot-instructions.md` and scoped instruction files under `.github/instructions/` (`go.instructions.md`, `docs.instructions.md`, `workflows.instructions.md`).
+  - Added 4 official GitHub Custom Agents under `.github/agents/`: `pr-reviewer.agent.md`, `security-auditor.agent.md`, `docs-sync.agent.md`, and `sdui-platform-engineer.agent.md`.
+  - Added `.github/workflows/copilot-setup-steps.yml` (`copilot-setup-steps` pre-warming Go `1.26.0`, `go mod download`, `govulncheck`, and SHA-256 verified `impeccable`), hardened maintainer-gated `.github/workflows/ai-pr-review.yml` (`/ai-review` with `admin`/`write` collaborator verification, trusted `main`-only checkout, `<UNTRUSTED_PR_DATA>` prompt-injection isolation, and multi-provider LLM auto-detection), and zero-secret deterministic `.github/workflows/issue-triage.yml`.
+  - Added structured `.github/ISSUE_TEMPLATE/{bug_report.yml,feature_request.yml,config.yml}` routing security disclosures to GitHub Private Vulnerability Reporting.
+
+### Changed
+- Bumped `/openapi.json` to **`0.5.1`** and synchronized `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `SECURITY.md`, `llms.txt`, `llms-full.txt`, `docs/*.md`, `skills/abeta-layout-engine/SKILL.md`, `agents/layout-engine-owner.md`, and `.github/copilot-instructions.md` (`v0.5.1`, `go-libs@v0.8.1`, `kmp/bff@v0.11.2`, 23 canonical `SnippetTypes`).
+
 ## [0.5.0] - 2026-12-10
 
 ### Changed

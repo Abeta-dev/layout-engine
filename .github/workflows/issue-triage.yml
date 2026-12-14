@@ -1,0 +1,212 @@
+name: Issue Triage
+
+on:
+  issues:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    name: Deterministic Issue Classifier & Contributor Router
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.actor != 'github-actions[bot]' && !endsWith(github.actor, '[bot]')
+    permissions:
+      issues: write
+
+    steps:
+      - name: Classify issue and post routing guidance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          EXISTING_LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          import sys
+
+          MARKER = "<!-- abeta-issue-triage -->"
+
+          LABEL_SPECS = {
+              "bug": ("d73a4a", "Something isn't working"),
+              "enhancement": ("a2eeef", "New feature or request"),
+              "documentation": ("0075ca", "Improvements or additions to documentation"),
+              "security": ("b60205", "Security hardening or advisory triage"),
+              "question": ("d876e3", "Further information is requested"),
+              "area:engine": ("1d76db", "Domain models, rule evaluator, slotting, or layout validator"),
+              "area:wire-kmp": ("5319e7", "1:1 abeta-dev/kmp wire contracts & pkg/transformer"),
+              "area:studio": ("0e8a16", "Embedded Visual Layout Studio SPA (/studio)"),
+              "area:persistence": ("fbca04", "SQLite / PostgreSQL 17 SQLStore, migrations & seeder"),
+              "area:api": ("006b75", "Gin HTTP handlers, OpenAPI, compression, ETag & auth"),
+              "area:ci-security": ("c5def5", "GitHub Actions, Docker, CodeQL, Scorecard & agents"),
+          }
+
+
+          def run_gh(args, input_text=None, check=True):
+              proc = subprocess.run(
+                  ["gh"] + args,
+                  input=input_text,
+                  text=True,
+                  capture_output=True,
+                  check=False,
+              )
+              if check and proc.returncode != 0:
+                  raise RuntimeError(f"gh {' '.join(args)} failed: {proc.stderr.strip()}")
+              return proc
+
+
+          def classify(title, body, existing):
+              text = f"{title}\n{body}".lower()
+              labels = set()
+              security_flag = False
+
+              if any(k in text for k in ("cve-", "go-202", "vulnerability", "xss", "sql injection", "auth bypass", "idor", "secret leak")):
+                  labels.add("security")
+                  security_flag = True
+
+              if "bug" in existing or "[bug]" in title.lower() or any(k in text for k in ("panic", "error", "fails", "regression", "broken", "crash", "500")):
+                  labels.add("bug")
+              elif "enhancement" in existing or "[feature]" in title.lower() or any(k in text for k in ("feature", "proposal", "support for", "add ", "enhance")):
+                  labels.add("enhancement")
+              elif any(k in text for k in ("readme", "llms.txt", "changelog", "docs/", "documentation", "typo", "openapi")):
+                  labels.add("documentation")
+              elif "?" in title and not labels:
+                  labels.add("question")
+
+              if any(k in text for k in ("rule", "slotting", "validator", "semver", "schedule", "bucket_pct", "diff_engine", "arch_test")):
+                  labels.add("area:engine")
+              if any(k in text for k in ("kmp", "bff", "sdui", "snippet", "composed_block", "custom_slot", "graph_canvas", "atom", "transformer")):
+                  labels.add("area:wire-kmp")
+              if any(k in text for k in ("/studio", "studio_assets", "visual studio", "molder", "impeccable", "preview")):
+                  labels.add("area:studio")
+              if any(k in text for k in ("sqlite", "postgres", "pgx", "migration", "seed", "sqlstore", "database")):
+                  labels.add("area:persistence")
+              if any(k in text for k in ("/api/v1", "gin", "etag", "brotli", "gzip", "jwt", "rate_limit", "h2c", "handler", "openapi")):
+                  labels.add("area:api")
+              if any(k in text for k in ("workflow", "github actions", "codeql", "scorecard", "dependabot", "gitleaks", "docker", "copilot")):
+                  labels.add("area:ci-security")
+
+              return sorted(labels), security_flag
+
+
+          def ensure_and_apply_labels(repo, issue_number, labels, existing):
+              to_add = [lbl for lbl in labels if lbl not in existing]
+              if not to_add:
+                  return []
+              applied = []
+              for lbl in to_add:
+                  color, desc = LABEL_SPECS.get(lbl, ("ededed", "Automated triage label"))
+                  run_gh(
+                      ["label", "create", lbl, "--repo", repo, "--color", color, "--description", desc, "--force"],
+                      check=False,
+                  )
+                  res = run_gh(["issue", "edit", issue_number, "--repo", repo, "--add-label", lbl], check=False)
+                  if res.returncode == 0:
+                      applied.append(lbl)
+              return applied
+
+
+          def upsert_sticky_comment(repo, issue_number, body):
+              proc = run_gh(["api", "--paginate", f"repos/{repo}/issues/{issue_number}/comments"])
+              raw = proc.stdout.strip()
+              comments = []
+              if raw:
+                  decoder = json.JSONDecoder()
+                  idx = 0
+                  while idx < len(raw):
+                      while idx < len(raw) and raw[idx].isspace():
+                          idx += 1
+                      if idx >= len(raw):
+                          break
+                      chunk, idx = decoder.raw_decode(raw, idx)
+                      if isinstance(chunk, list):
+                          comments.extend(chunk)
+
+              existing_id = None
+              for c in comments:
+                  if MARKER in (c.get("body") or ""):
+                      existing_id = c.get("id")
+                      break
+
+              payload = json.dumps({"body": body})
+              if existing_id:
+                  run_gh(
+                      ["api", "-X", "PATCH", f"repos/{repo}/issues/comments/{existing_id}", "--input", "-"],
+                      input_text=payload,
+                  )
+              else:
+                  run_gh(
+                      ["api", "-X", "POST", f"repos/{repo}/issues/{issue_number}/comments", "--input", "-"],
+                      input_text=payload,
+                  )
+
+
+          def main():
+              repo = os.environ.get("REPOSITORY", "")
+              issue_number = os.environ.get("ISSUE_NUMBER", "").strip()
+              title = os.environ.get("ISSUE_TITLE", "")
+              body = os.environ.get("ISSUE_BODY", "")
+              existing = {x.strip() for x in os.environ.get("EXISTING_LABELS", "").split(",") if x.strip()}
+
+              if not re.fullmatch(r"\d+", issue_number):
+                  print(f"Invalid issue number: {issue_number!r}", file=sys.stderr)
+                  sys.exit(1)
+
+              detected_labels, security_flag = classify(title, body, existing)
+              applied = ensure_and_apply_labels(repo, issue_number, detected_labels, existing)
+
+              docs = ["[`AGENTS.md`](https://github.com/Abeta-dev/layout-engine/blob/main/AGENTS.md)"]
+              if "area:engine" in detected_labels or "area:persistence" in detected_labels or "area:api" in detected_labels:
+                  docs.append("[`docs/architecture.md`](https://github.com/Abeta-dev/layout-engine/blob/main/docs/architecture.md)")
+              if "area:studio" in detected_labels or "area:engine" in detected_labels:
+                  docs.append("[`docs/studio-and-rules.md`](https://github.com/Abeta-dev/layout-engine/blob/main/docs/studio-and-rules.md)")
+              if "area:wire-kmp" in detected_labels:
+                  docs.append("[`docs/kmp-integration.md`](https://github.com/Abeta-dev/layout-engine/blob/main/docs/kmp-integration.md)")
+
+              owner_team = (
+                  "`@Abeta-dev/platform-cicd-owners`"
+                  if "area:ci-security" in detected_labels
+                  else "`@Abeta-dev/layout-engine-maintainers`"
+              )
+              labels_display = ", ".join(f"`{l}`" for l in (detected_labels or sorted(existing))) or "_pending maintainer review_"
+
+              lines = [
+                  MARKER,
+                  "### Automated Issue Triage — `Abeta-dev/layout-engine`",
+                  "",
+                  f"- **Detected classification**: {labels_display}",
+                  f"- **Routed Code Owner team**: {owner_team}",
+                  f"- **Recommended grounding docs**: {' · '.join(docs)}",
+              ]
+              if applied:
+                  lines.append(f"- **Applied labels**: {', '.join(f'`{l}`' for l in applied)}")
+
+              if security_flag:
+                  lines.extend([
+                      "",
+                      "> **Security Reminder**: If this report involves an unpatched security vulnerability, please do not disclose exploit details publicly—use [GitHub Private Vulnerability Reporting](https://github.com/Abeta-dev/layout-engine/security/advisories/new) instead.",
+                  ])
+
+              lines.extend([
+                  "",
+                  "If you plan to open a pull request, please run `./scripts/verify_all.sh` locally to validate Clean Architecture boundaries, dual SQLite/PostgreSQL parity, race-free tests, brand/path hygiene, and docs freshness.",
+              ])
+
+              upsert_sticky_comment(repo, issue_number, "\n".join(lines) + "\n")
+
+
+          if __name__ == "__main__":
+              main()
+          PY
