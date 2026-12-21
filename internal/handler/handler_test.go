@@ -308,7 +308,7 @@ func TestLLMsTxtEndpoints(t *testing.T) {
 	}
 }
 
-func TestV030SnippetsEndToEndResolutionAndValidation(t *testing.T) {
+func TestCanonicalSnippetsEndToEndResolutionAndValidation(t *testing.T) {
 	t.Parallel()
 	r := setupTestRouter(t)
 

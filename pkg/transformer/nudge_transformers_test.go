@@ -635,7 +635,7 @@ func TestTransformComposedBlock_ExtendedShorthandStrings(t *testing.T) {
 	}
 }
 
-func TestTransformComposedBlock_V040KindsBoxAlignmentTrackingAndContainers(t *testing.T) {
+func TestTransformComposedBlock_AllKindsBoxAlignmentTrackingAndContainers(t *testing.T) {
 	t.Parallel()
 
 	reg := transformer.NewDefaultRegistry()
