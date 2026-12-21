@@ -20,7 +20,7 @@ Read before editing:
 1. **Clean Architecture Layering**:
    - `cmd/layout-engine` -> `internal/handler` -> `internal/usecase` -> `internal/engine` -> `internal/domain` <- `internal/infra`.
    - Keep `internal/domain` and `internal/engine` 100% pure Go (no `gin`, `net/http`, `database/sql`, `modernc.org/sqlite`, `pgx`, `internal/infra`, or `internal/handler` imports; enforced by `internal/domain/arch_test.go`).
-2. **1:1 `kmp/bff@v0.11.3` Wire Parity & `go-libs@v0.10.0` Envelopes**:
+2. **1:1 `kmp/bff@v0.11.3` Wire Parity & `go-libs@v0.17.0` Envelopes**:
    - Emit typed `v1` structs from `github.com/abeta-dev/kmp/bff/pkg/sdui/{actions,atoms,snippets,molecules,server,theming}`.
    - Maintain support for all **23** `SnippetTypes` (including `composed_block`, `custom_slot`, `graph_canvas`), **36** `ComposedNodeKind`s (9-position `box_alignment`, `maxDepth <= 6`), **29** Wire Atoms / **31** UI Atoms, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, and **18** `ActionTypes`.
    - Wrap `/api/v1/*` JSON endpoints in `go-libs/ginmw` envelopes (`ginmw.RespondSuccess` / `ginmw.RespondError`).

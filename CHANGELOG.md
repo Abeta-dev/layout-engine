@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [0.5.3] - 2026-12-21
+
+### Changed & Security
+- **Ecosystem Dependency Upgrade (`go-libs@v0.17.0`)**:
+  - Upgraded `github.com/abeta-dev/go-libs` from `v0.10.0` → **`v0.17.0`** (pulling `golang.org/x/crypto v0.61.0`, `golang.org/x/sys v0.51.0`, `golang.org/x/text v0.45.0`, and canonical `ratelimit`/`ginmw` hardening), superseding stale Dependabot `#8`.
+- **GitHub Actions Security Maintenance (`#9`)**:
+  - Updated SHA-pinned `github/codeql-action/{init,analyze,upload-sarif}` `v4.39.6` → **`v4.39.7`** (addressing `GHSA-r4rr-x8p7-qv2x`) and `softprops/action-gh-release` `v3.0.5` → **`v3.0.6`**.
+- Bumped `/openapi.json` to **`0.5.3`** and synchronized `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `SECURITY.md`, `llms.txt`, `llms-full.txt`, `docs/*.md`, `skills/abeta-layout-engine/SKILL.md`, `agents/layout-engine-owner.md`, `.github/` references, and `scripts/check_docs_and_llms_freshness.py` (`v0.5.3`, `go-libs@v0.17.0`, `kmp/bff@v0.11.3`).
+
 ## [0.5.2] - 2026-12-14
 
 ### Changed

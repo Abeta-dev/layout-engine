@@ -16,7 +16,7 @@ owned_paths:
 allowed_dependencies:
   - "cmd/layout-engine -> internal/handler -> internal/usecase -> internal/engine -> internal/domain <- internal/infra"
   - "github.com/abeta-dev/kmp/bff@v0.11.3 (pkg/sdui/{actions,atoms,snippets,molecules,theming})"
-  - "github.com/abeta-dev/go-libs@v0.10.0 (ginmw, apperror, health, logger, env, shutdown)"
+  - "github.com/abeta-dev/go-libs@v0.17.0 (ginmw, apperror, health, logger, env, shutdown)"
   - "github.com/gin-gonic/gin, github.com/andybalholm/brotli, modernc.org/sqlite, github.com/jackc/pgx/v5"
 forbidden_dependencies:
   - "internal/domain or internal/engine importing gin, net/http, database/sql, modernc.org/sqlite, pgx, internal/infra, or internal/handler (enforced by internal/domain/arch_test.go)"

@@ -1,6 +1,6 @@
 # GitHub Copilot Repository Instructions — `Abeta-dev/layout-engine`
 
-This repository is **`github.com/abeta-dev/layout-engine`** (`v0.5.2`), an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** built with **Go `1.26.0`** and strict Clean Architecture.
+This repository is **`github.com/abeta-dev/layout-engine`** (`v0.5.3`), an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** built with **Go `1.26.0`** and strict Clean Architecture.
 
 ---
 
@@ -24,7 +24,7 @@ Before generating or reviewing code, read in this order:
    - `internal/domain` and `internal/engine` MUST NEVER import `github.com/gin-gonic/gin`, `net/http`, `database/sql`, `modernc.org/sqlite`, `github.com/jackc/pgx`, `internal/infra`, or `internal/handler`.
 2. **1:1 SDUI `v1` Wire Schema Parity (`github.com/abeta-dev/kmp/bff@v0.11.3`)**:
    - Emit typed `v1` contracts directly from `github.com/abeta-dev/kmp/bff@v0.11.3` (`pkg/sdui/{actions,atoms,snippets,molecules,server,theming}`): **23 canonical `SnippetTypes`** (including `composed_block`, `custom_slot`, and `graph_canvas`), **29 Wire Atoms / 31 UI Atoms** (incl. `MediaPagerAtom`), **36 `ComposedNodeKind`s** with 9-position `box_alignment` and `maxDepth <= 6`, `SnippetEnvelope.Sticky`, deterministic `snippets.EnsureComponentIDs`, **18 `ActionTypes`**, and **7 ambient `MotionLoopEffect`s**.
-   - Wrap all `/api/v1/*` JSON responses in `github.com/abeta-dev/go-libs@v0.10.0` `ginmw.Envelope` (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`).
+   - Wrap all `/api/v1/*` JSON responses in `github.com/abeta-dev/go-libs@v0.17.0` `ginmw.Envelope` (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`).
    - Delegate Brotli/gzip compression and `ETag`/`304` handling to `github.com/abeta-dev/kmp/bff/pkg/sdui/server`.
 3. **Dual-Database Parity (SQLite + PostgreSQL 17)**:
    - Default zero-config startup uses pure-Go SQLite (`modernc.org/sqlite`, WAL mode, `CGO_ENABLED=0`) and production supports PostgreSQL 17 (`github.com/jackc/pgx/v5`).

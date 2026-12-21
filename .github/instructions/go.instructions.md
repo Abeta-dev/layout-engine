@@ -7,7 +7,7 @@ applyTo: "**/*.go"
 1. **Strict Clean Architecture (`internal/domain/arch_test.go`)**:
    - Respect inward-only layering: `cmd/layout-engine` -> `internal/handler` -> `internal/usecase` -> `internal/engine` -> `internal/domain` <- `internal/infra`.
    - Never import `github.com/gin-gonic/gin`, `net/http`, `database/sql`, `modernc.org/sqlite`, `github.com/jackc/pgx`, `internal/infra`, or `internal/handler` from `internal/domain` or `internal/engine`.
-2. **1:1 `kmp/bff@v0.11.3` Wire Contracts & `go-libs@v0.10.0` Envelopes**:
+2. **1:1 `kmp/bff@v0.11.3` Wire Contracts & `go-libs@v0.17.0` Envelopes**:
    - Reuse wire structs directly from `github.com/abeta-dev/kmp/bff/pkg/sdui/{actions,atoms,snippets,molecules,server,theming}`—never duplicate wire definitions.
    - Keep `TrackingMeta.Properties` statically typed as `map[string]string` (coercing raw Studio JSON values safely in `pkg/transformer`).
    - Preserve `snippets.EnsureComponentIDs(&page)` in `PageComposer.Compose` and `SnippetEnvelope.Sticky` propagation.
