@@ -1,6 +1,6 @@
 # `abeta-dev/kmp` Client Integration & Wire Protocol Guide
 
-**Abeta Dynamic Layout Engine (`v0.5.2`)** consumes [`github.com/abeta-dev/kmp/bff@v0.11.3`](https://github.com/Abeta-dev/kmp) (`pkg/sdui/{actions,atoms,snippets,molecules,theming}`) and [`github.com/abeta-dev/go-libs@v0.10.0`](https://github.com/Abeta-dev/go-libs) (`ginmw.Envelope`) directly. Because both repositories share the exact same Go `v1` wire contracts, any **`abeta-dev/kmp`** client can switch from the static sample BFF to the Dynamic Layout Engine by changing a single base URL.
+**Abeta Dynamic Layout Engine (`v0.5.3`)** consumes [`github.com/abeta-dev/kmp/bff@v0.11.3`](https://github.com/Abeta-dev/kmp) (`pkg/sdui/{actions,atoms,snippets,molecules,theming}`) and [`github.com/abeta-dev/go-libs@v0.17.0`](https://github.com/Abeta-dev/go-libs) (`ginmw.Envelope`) directly. Because both repositories share the exact same Go `v1` wire contracts, any **`abeta-dev/kmp`** client can switch from the static sample BFF to the Dynamic Layout Engine by changing a single base URL.
 
 ---
 

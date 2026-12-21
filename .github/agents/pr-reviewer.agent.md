@@ -21,7 +21,7 @@ Evaluate every changed file against these non-negotiable gates:
 1. **Uncle Bob Clean Architecture (`internal/domain/arch_test.go`)**:
    - Inward-only dependencies: `cmd/layout-engine` -> `internal/handler` -> `internal/usecase` -> `internal/engine` -> `internal/domain` <- `internal/infra`.
    - Flag any import of `gin`, `net/http`, `database/sql`, `modernc.org/sqlite`, `pgx`, `internal/infra`, or `internal/handler` inside `internal/domain` or `internal/engine`.
-2. **1:1 `abeta-dev/kmp` Wire Protocol Parity (`kmp/bff@v0.11.3` + `go-libs@v0.10.0`)**:
+2. **1:1 `abeta-dev/kmp` Wire Protocol Parity (`kmp/bff@v0.11.3` + `go-libs@v0.17.0`)**:
    - Verify direct reuse of `github.com/abeta-dev/kmp/bff/pkg/sdui/{actions,atoms,snippets,molecules,server,theming}` across all **23** canonical `SnippetTypes`, **36** `ComposedNodeKind`s (9-position `box_alignment`, `maxDepth <= 6`), **29** Wire Atoms / **31** UI Atoms, `SnippetEnvelope.Sticky`, `snippets.EnsureComponentIDs`, and **18** `ActionTypes`.
    - Verify `/api/v1/*` JSON responses use `go-libs/ginmw` envelopes (`ginmw.RespondSuccess`, `ginmw.RespondError`, `ginmw.RespondErrorWithDetail`).
 3. **Governed Publishing, Determinism & Failover**:

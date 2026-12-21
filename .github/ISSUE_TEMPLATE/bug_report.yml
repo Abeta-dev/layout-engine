@@ -40,7 +40,7 @@ body:
     id: version
     attributes:
       label: Layout Engine Version & Go Toolchain
-      placeholder: "e.g., v0.5.2, Go 1.26.0, linux/amd64"
+      placeholder: "e.g., v0.5.3, Go 1.26.0, linux/amd64"
     validations:
       required: true
 

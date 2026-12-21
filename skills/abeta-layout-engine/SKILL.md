@@ -1,6 +1,6 @@
 ---
 name: abeta-layout-engine
-description: Develop, test, and operate the Abeta Dynamic SDUI Layout Engine (github.com/abeta-dev/layout-engine v0.5.2, Go 1.26.0 Clean Architecture) consuming github.com/abeta-dev/kmp/bff@v0.11.3 and github.com/abeta-dev/go-libs@v0.10.0. Use when modifying domain entities, rule/slotting engines, Studio authoring APIs, embedded Visual Studio SPA, SQLite/Postgres persistence, or CI/CD workflows.
+description: Develop, test, and operate the Abeta Dynamic SDUI Layout Engine (github.com/abeta-dev/layout-engine v0.5.3, Go 1.26.0 Clean Architecture) consuming github.com/abeta-dev/kmp/bff@v0.11.3 and github.com/abeta-dev/go-libs@v0.17.0. Use when modifying domain entities, rule/slotting engines, Studio authoring APIs, embedded Visual Studio SPA, SQLite/Postgres persistence, or CI/CD workflows.
 ---
 
 # Abeta Dynamic Layout Engine (`abeta-dev/layout-engine`)

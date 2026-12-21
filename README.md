@@ -9,9 +9,9 @@
 [![Deploy to Render](https://img.shields.io/badge/Deploy_Free-Render-46E3B7.svg?logo=render&logoColor=black)](https://render.com/deploy?repo=https://github.com/Abeta-dev/layout-engine)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-**Abeta Dynamic Layout Engine** (`github.com/abeta-dev/layout-engine`, `v0.5.2`) is an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** written in **Go 1.26.0** with strict Clean Architecture.
+**Abeta Dynamic Layout Engine** (`github.com/abeta-dev/layout-engine`, `v0.5.3`) is an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** written in **Go 1.26.0** with strict Clean Architecture.
 
-Purpose-built for high-velocity quick-commerce storefronts, food delivery, event ticketing, multi-category marketplaces, swipe discovery, B2B wholesale RFQ flows, instant fintech payments & smart cards, and wearable glances, it emits **1:1 wire-compatible `v1` SDUI contracts** directly from [`github.com/abeta-dev/kmp/bff@v0.11.3`](https://github.com/Abeta-dev/kmp) wrapped in [`github.com/abeta-dev/go-libs@v0.10.0`](https://github.com/Abeta-dev/go-libs) envelopes—making it an immediate **drop-in BFF replacement** for **`abeta-dev/kmp`** clients across Android, iOS, macOS, Desktop JVM, WasmJS, watchOS, and Wear OS.
+Purpose-built for high-velocity quick-commerce storefronts, food delivery, event ticketing, multi-category marketplaces, swipe discovery, B2B wholesale RFQ flows, instant fintech payments & smart cards, and wearable glances, it emits **1:1 wire-compatible `v1` SDUI contracts** directly from [`github.com/abeta-dev/kmp/bff@v0.11.3`](https://github.com/Abeta-dev/kmp) wrapped in [`github.com/abeta-dev/go-libs@v0.17.0`](https://github.com/Abeta-dev/go-libs) envelopes—making it an immediate **drop-in BFF replacement** for **`abeta-dev/kmp`** clients across Android, iOS, macOS, Desktop JVM, WasmJS, watchOS, and Wear OS.
 
 ---
 
@@ -46,7 +46,7 @@ flowchart TB
 
     subgraph Shared["Shared Abeta Ecosystem Contracts"]
         KMP_WIRE["github.com/abeta-dev/kmp/bff@v0.11.3\npkg/sdui/{actions,atoms,snippets,molecules,theming}\n(29 Wire Atoms / 31 UI Atoms · 23 Snippets · 36 ComposedNodeKinds · 9-pos box_alignment · Sticky · EnsureComponentIDs · 18 Actions)"]
-        GOLIBS["github.com/abeta-dev/go-libs@v0.10.0\nginmw · apperror · health · logger · env · shutdown"]
+        GOLIBS["github.com/abeta-dev/go-libs@v0.17.0\nginmw · apperror · health · logger · env · shutdown"]
     end
 
     KMP <-- "ginmw.Envelope + v1 PageResponse\n(X-Layout-Version, X-Layout-Fallback, ETag, Brotli)" --> HANDLER
