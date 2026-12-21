@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 # Construct patterns via concatenation so this script itself never embeds forbidden literals.
-FORBIDDEN_BRAND_REGEX="$(printf '%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s' \
+FORBIDDEN_BRAND_REGEX="$(printf '%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s' \
   'blin' 'kit' \
   'grof' 'er' \
   'eter' 'nal' \
@@ -23,7 +23,10 @@ FORBIDDEN_BRAND_REGEX="$(printf '%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s%s|%s
   'zep' 'to' \
   'insta' 'mart' \
   'dun' 'zo' \
-  'flip' 'kart')"
+  'flip' 'kart' \
+  'tata cor' 'us' \
+  'ada' 'ni' \
+  'info' 'sys')"
 
 # Case-sensitive standalone brand acronym check so lowercase substrings in normal English words never false-positive.
 FORBIDDEN_BRAND_CS_REGEX="$(printf '(^|[^A-Za-z0-9_])%s%s([^A-Za-z0-9_]|$)' 'U' 'H')"
@@ -43,7 +46,7 @@ VIOLATIONS=0
 
 while IFS= read -r -d '' file; do
   case "$file" in
-    .git/*|*/.git/*|./bin/*|./dist/*|*.db|*.db-wal|*.db-shm|*.sqlite|*.sqlite3|*.png|*.jpg|*.jpeg|*.webp|*.ico|*.pdf|*.woff|*.woff2)
+    .git/*|*/.git/*|./bin/*|./dist/*|./graphify-out/*|*/graphify-out/*|*.db|*.db-wal|*.db-shm|*.sqlite|*.sqlite3|*.png|*.jpg|*.jpeg|*.webp|*.ico|*.pdf|*.woff|*.woff2)
       continue
       ;;
   esac
@@ -65,7 +68,7 @@ while IFS= read -r -d '' file; do
     grep -I -nE "$FORBIDDEN_PATH_REGEX" "$file" || true
     VIOLATIONS=$((VIOLATIONS + 1))
   fi
-done < <(find . \( -name '.git' -o -name 'bin' -o -name 'dist' -o -name 'node_modules' \) -prune -o -type f -print0)
+done < <(find . \( -name '.git' -o -name 'bin' -o -name 'dist' -o -name 'node_modules' -o -name 'graphify-out' \) -prune -o -type f -print0)
 
 if [ "$VIOLATIONS" -gt 0 ]; then
   echo "FAILED: Found $VIOLATIONS file(s) violating brand or path hygiene."
