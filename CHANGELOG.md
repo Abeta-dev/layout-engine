@@ -6,14 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [Unreleased]
+## [0.5.4] - 2026-12-28
 
 ### Changed & Security
 - **Ecosystem Dependency Upgrade (`go-libs@v0.24.0`, `pgx/v5@v5.14.0`)**:
   - Upgraded `github.com/abeta-dev/go-libs` `v0.17.0` → **`v0.24.0`** and `github.com/jackc/pgx/v5` `v5.13.0` → **`v5.14.0`** (pulling `github.com/jackc/puddle/v2 v2.2.4`, `golang.org/x/crypto v0.62.0`, and `golang.org/x/net v0.65.0`), superseding Dependabot `#13`.
 - **GitHub Actions & AI-DLC Harness Upgrade (`v0.6.10`)**:
   - Upgraded SHA-pinned `Abeta-dev/abeta-aidlc` reusable workflows and `harness_ref` inputs in `.github/workflows/{aidlc-gates,ai-pr-review}.yml` from `v0.6.1` → **`v0.6.10`** (`e5275ff777f550369bcbf28e985b96800914688e`), `golangci/golangci-lint-action` `v9.3.0` → **`v10.0.0`**, and `softprops/action-gh-release` `v3.0.6` → **`v3.1.1`**, superseding Dependabot `#14`.
-- Synchronized `go-libs@v0.24.0` and `pgx/v5@v5.14.0` across `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `SECURITY.md`, `llms.txt`, `llms-full.txt`, `docs/*.md`, `skills/abeta-layout-engine/SKILL.md`, `agents/layout-engine-owner.md`, `.github/` references, `internal/handler/openapi.go`, and `scripts/check_docs_and_llms_freshness.py`.
+- Bumped `/openapi.json` to **`0.5.4`** and synchronized `go-libs@v0.24.0` and `pgx/v5@v5.14.0` across `README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CONTRIBUTING.md`, `SECURITY.md`, `llms.txt`, `llms-full.txt`, `docs/*.md`, `skills/abeta-layout-engine/SKILL.md`, `agents/layout-engine-owner.md`, `.github/` references, `internal/handler/openapi.go`, and `scripts/check_docs_and_llms_freshness.py`.
 
 ## [0.5.3] - 2026-12-21
 
