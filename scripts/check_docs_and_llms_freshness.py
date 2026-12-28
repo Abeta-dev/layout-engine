@@ -46,9 +46,9 @@ def main() -> int:
         if needle not in text:
             errors.append(f"{rel}: missing {label} ({needle!r})")
 
-    # 1. CHANGELOG must contain top entry matching OpenAPI/release version.
+    # 1. CHANGELOG must contain top released entry matching OpenAPI/release version.
     changelog = read_text("CHANGELOG.md")
-    m_top = re.search(r"^##\s+\[([^\]]+)\]", changelog, re.M)
+    m_top = re.search(r"^##\s+\[([0-9]+\.[0-9]+\.[0-9]+)\]", changelog, re.M)
     if not m_top or m_top.group(1) != app_ver:
         got = m_top.group(1) if m_top else "<none>"
         errors.append(f"CHANGELOG.md: top heading is [{got}], expected [{app_ver}]")
@@ -96,6 +96,7 @@ def main() -> int:
         "kmp/bff@v0.11.2",
         "bff@v0.11.2",
         "go-libs@v0.8.1",
+        "go-libs@v0.17.0",
         "21 KMP `v1`",
         "21 canonical",
         "21 snippet types",
