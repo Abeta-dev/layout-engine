@@ -1,6 +1,6 @@
 # AGENTS.md — AI Coding Agent Guide for `abeta-dev/layout-engine`
 
-This file provides routing, architectural invariants, and verification gates for autonomous coding agents working in **`github.com/abeta-dev/layout-engine`** (`v0.5.3`, Go `1.26.0` Clean Architecture Dynamic SDUI Layout Engine & Visual Layout Studio).
+This file provides routing, architectural invariants, and verification gates for autonomous coding agents working in **`github.com/abeta-dev/layout-engine`** (`v0.5.4`, Go `1.26.0` Clean Architecture Dynamic SDUI Layout Engine & Visual Layout Studio).
 
 ---
 

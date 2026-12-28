@@ -1,6 +1,6 @@
 # GitHub Copilot Repository Instructions — `Abeta-dev/layout-engine`
 
-This repository is **`github.com/abeta-dev/layout-engine`** (`v0.5.3`), an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** built with **Go `1.26.0`** and strict Clean Architecture.
+This repository is **`github.com/abeta-dev/layout-engine`** (`v0.5.4`), an open-source, multi-tenant, rule-driven **Server-Driven UI (SDUI) Layout Engine & Visual Layout Studio** built with **Go `1.26.0`** and strict Clean Architecture.
 
 ---
 
